@@ -91,10 +91,10 @@ export function ServiceAreaChecker({
   return (
     <section
       id="service-area"
-      className="scroll-mt-20 bg-[#F8FAFC] py-12 text-slate-900 sm:py-16"
+      className="scroll-mt-20 bg-[#F8FAFC] py-8 text-slate-900 sm:py-10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-start gap-8 lg:grid-cols-12">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
           {/* Left Column: Town Pills + ZIP Checker */}
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3">
@@ -103,10 +103,10 @@ export function ServiceAreaChecker({
                 NW Chicagoland Service-Area Business
               </span>
             </div>
-            <h2 className="font-display mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-4xl">
+            <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-3xl">
               We Roll Straight to Your Driveway Across NW Chicagoland.
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
               Tap your town or enter your Illinois ZIP code to confirm mobile
               availability and launch a pre-filled quote—zero shop drop-off
               required.
@@ -225,7 +225,7 @@ export function ServiceAreaChecker({
                 <span>
                   {WORKMANSHIP_GUARANTEE.fullText}{' '}
                   <RouteLink
-                    to="/warranty"
+                    to="/warranty/"
                     className="font-bold text-[#065F46] underline underline-offset-2 hover:text-[#1C69D4]"
                   >
                     Read 3-Part Warranty →
@@ -255,7 +255,7 @@ export function ServiceAreaChecker({
 
               {!zipMatch && (
                 <RouteLink
-                  to={`/${activeTownObj.slug}`}
+                  to={`/${activeTownObj.slug}/`}
                   className="mt-2.5 flex min-h-[40px] w-full items-center justify-center rounded-full text-xs font-semibold text-[#1C69D4] hover:underline"
                 >
                   View {activeTownObj.name}, {activeTownObj.state} Local Service Page →

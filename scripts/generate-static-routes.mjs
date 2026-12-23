@@ -111,7 +111,7 @@ function escapeAttr(str) {
 }
 
 function buildRouteHtml(baseHtml, { route, title, description }) {
-  const canonicalUrl = `${SITE_URL}/${route}`;
+  const canonicalUrl = `${SITE_URL}/${route}/`;
   const safeTitle = escapeAttr(title);
   const safeDesc = escapeAttr(description);
 

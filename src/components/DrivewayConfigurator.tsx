@@ -297,7 +297,7 @@ export function DrivewayConfigurator({
   return (
     <section
       id="configurator"
-      className="obsidian-surface relative scroll-mt-20 py-12 text-white sm:py-16"
+      className="obsidian-surface relative scroll-mt-20 py-10 text-white sm:py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Configurator Header */}
@@ -308,10 +308,10 @@ export function DrivewayConfigurator({
               Interactive Driveway Configurator
             </span>
           </div>
-          <h2 className="font-display mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
+          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
             Build Your Exact Flat-Rate Quote in 60 Seconds.
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
             Pick your vehicle, parts choice, flat-rate services, and driveway
             window—then send straight to Christopher via 1-tap Text or Email.
           </p>
@@ -320,12 +320,12 @@ export function DrivewayConfigurator({
         {/* Main 2-Column Configurator + Sticky Build Sheet */}
         <form
           onSubmit={handleGenerateQuote}
-          className="mt-8 grid items-start gap-6 lg:grid-cols-12"
+          className="mt-6 grid items-start gap-5 lg:grid-cols-12"
         >
           {/* Left 8 Columns: 5-Step Flow */}
-          <div className="space-y-5 lg:col-span-8">
+          <div className="space-y-4 lg:col-span-8">
             {/* STEP 1: Vehicle & Location Selector */}
-            <div className="slate-card rounded-3xl p-5 sm:p-6">
+            <div className="slate-card rounded-3xl p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1C69D4] text-xs font-bold text-white tabular-nums">
                   1
@@ -586,7 +586,7 @@ export function DrivewayConfigurator({
             </div>
 
             {/* STEP 2: Parts Preference Toggle */}
-            <div className="slate-card rounded-3xl p-5 sm:p-6">
+            <div className="slate-card rounded-3xl p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1C69D4] text-xs font-bold text-white tabular-nums">
                   2
@@ -678,7 +678,7 @@ export function DrivewayConfigurator({
             </div>
 
             {/* STEP 3: Service Selection + Dynamic Upsells & Bundles (Compact 2-Col Grid) */}
-            <div className="slate-card rounded-3xl p-5 sm:p-6">
+            <div className="slate-card rounded-3xl p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1C69D4] text-xs font-bold text-white tabular-nums">
                   3
@@ -734,7 +734,7 @@ export function DrivewayConfigurator({
               </div>
 
               {/* 7 Approved Flat-Rate Service Cards in Compact Responsive Grid */}
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div className="mt-3.5 grid gap-2.5 md:grid-cols-2">
                 {SERVICES.map((service) => {
                   const selected = hasService(service.id);
                   const isBundledAirFilter =
@@ -744,7 +744,7 @@ export function DrivewayConfigurator({
                   return (
                     <div
                       key={service.id}
-                      className={`rounded-2xl border p-4 transition-all ${
+                      className={`rounded-2xl border p-3.5 transition-all ${
                         isWide ? 'md:col-span-2' : ''
                       } ${
                         selected
@@ -757,7 +757,7 @@ export function DrivewayConfigurator({
                           type="button"
                           id={`service-toggle-${service.id}`}
                           onClick={() => toggleService(service.id)}
-                          className="flex flex-1 cursor-pointer items-start gap-3 text-left"
+                          className="flex flex-1 cursor-pointer items-start gap-2.5 text-left"
                         >
                           <span
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
@@ -784,7 +784,7 @@ export function DrivewayConfigurator({
                                 </span>
                               )}
                             </div>
-                            <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                            <p className="mt-1 line-clamp-2 text-xs leading-snug text-slate-300">
                               {service.description}
                             </p>
                           </div>
@@ -1300,7 +1300,7 @@ export function DrivewayConfigurator({
             </div>
 
             {/* STEP 4: Referral Code, Lead Source Attribution & YouTube Opt-In */}
-            <div className="slate-card rounded-3xl p-5 sm:p-6">
+            <div className="slate-card rounded-3xl p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1C69D4] text-xs font-bold text-white tabular-nums">
                   4
@@ -1320,26 +1320,55 @@ export function DrivewayConfigurator({
                 {/* Side-by-side Referral Code + How Did You Hear About Us? */}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-white/10 bg-[#070B14]/75 p-4">
-                    <label
-                      htmlFor="referral-code-input"
-                      className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300"
-                    >
-                      <Tag className="h-3.5 w-3.5 text-[#0EA5E9]" />
-                      <span>Ambassador / Referral Code</span>
-                    </label>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="referral-code-input"
+                        className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300"
+                      >
+                        <Tag className="h-3.5 w-3.5 text-[#0EA5E9]" />
+                        <span>Ambassador / Referral Code</span>
+                      </label>
+                      {quote.referralCode.trim().toUpperCase() === 'ADAM15' && (
+                        <span
+                          id="referral-code-confirmed-pill"
+                          role="status"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#34D399]"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                          <span>ADAM15 Applied</span>
+                        </span>
+                      )}
+                    </div>
                     <input
                       id="referral-code-input"
                       type="text"
                       placeholder="e.g., ADAM15"
                       value={quote.referralCode}
+                      onInput={(e) => {
+                        const val = (e.currentTarget as HTMLInputElement).value;
+                        onUpdateQuote((p) => ({
+                          ...p,
+                          referralCode: val.toUpperCase(),
+                        }));
+                      }}
                       onChange={(e) =>
                         onUpdateQuote((p) => ({
                           ...p,
                           referralCode: e.target.value.toUpperCase(),
                         }))
                       }
-                      className="mt-2 h-11 w-full rounded-xl border border-white/12 bg-[#0B1120] px-3.5 font-mono text-sm uppercase tracking-wider text-white placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:border-[#1C69D4] focus:outline-none"
+                      className={`mt-2 h-11 w-full rounded-xl border bg-[#0B1120] px-3.5 font-mono text-sm uppercase tracking-wider text-white placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:outline-none ${
+                        quote.referralCode.trim().toUpperCase() === 'ADAM15'
+                          ? 'border-[#10B981] focus:border-[#10B981]'
+                          : 'border-white/12 focus:border-[#1C69D4]'
+                      }`}
                     />
+                    {quote.referralCode.trim().toUpperCase() === 'ADAM15' && (
+                      <p className="mt-1.5 text-[11px] font-medium text-[#34D399]">
+                        Ambassador code ADAM15 confirmed — attached to your
+                        driveway quote!
+                      </p>
+                    )}
                   </div>
 
                   <div className="rounded-2xl border border-white/10 bg-[#070B14]/75 p-4">
@@ -1423,7 +1452,7 @@ export function DrivewayConfigurator({
             </div>
 
             {/* STEP 5: Preferred Window Picker & 1-Tap Submission */}
-            <div className="slate-card rounded-3xl p-5 sm:p-6">
+            <div className="slate-card rounded-3xl p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1C69D4] text-xs font-bold text-white tabular-nums">
                   5

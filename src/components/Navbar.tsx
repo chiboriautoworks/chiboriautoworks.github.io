@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { User } from 'firebase/auth';
-import { Inbox, Menu, Phone, ReceiptText, X } from 'lucide-react';
+import { Inbox, MapPin, Menu, Phone, ReceiptText, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BUSINESS } from '../data/services';
+import { BUSINESS, OFFICIAL_TOWNS } from '../data/services';
 import { isOwnerAdmin } from '../lib/firebase';
 import { RouteLink } from '../lib/router';
-import { useRouter } from '../lib/router-context';
+import { normalizePathname, useRouter } from '../lib/router-context';
 import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
@@ -18,24 +18,27 @@ interface NavbarProps {
   onOpenDispatchInbox: () => void;
 }
 
+/**
+ * Desktop top bar intentionally limited to 5 core interactive items:
+ * Services, BMW / Euro, Inspections, (224) 634-4206, and Quote 0 $0.
+ * Gift Cards, Guides, Warranty, Policies & all 8 /[town]-il/ links live cleanly
+ * in the Footer and the mobile hamburger drawer.
+ */
 const DESKTOP_NAV_LINKS = [
-  { label: 'Services', to: '/services' },
-  { label: 'BMW / Euro', to: '/bmw-euro' },
-  { label: 'Inspections', to: '/inspections' },
-  { label: 'Gift Cards', to: '/gift-cards' },
-  { label: 'DIY Guides', to: '/guides' },
-  { label: 'Warranty', to: '/warranty' },
+  { label: 'Services', to: '/services/' },
+  { label: 'BMW / Euro', to: '/bmw-euro/' },
+  { label: 'Inspections', to: '/inspections/' },
 ];
 
 const MOBILE_NAV_LINKS = [
   { label: 'Home & Instant Quote', to: '/#configurator' },
-  { label: 'Services & Add-Ons', to: '/services' },
-  { label: 'BMW / Euro Coding', to: '/bmw-euro' },
-  { label: 'Buyer & Seller Inspections ($110)', to: '/inspections' },
-  { label: 'Digital Gift Cards', to: '/gift-cards' },
-  { label: 'Paid DIY Guides ($5–$15)', to: '/guides' },
-  { label: '3-Part Warranty', to: '/warranty' },
-  { label: 'Service Policies', to: '/policies' },
+  { label: 'Services & Add-Ons', to: '/services/' },
+  { label: 'BMW / Euro Coding', to: '/bmw-euro/' },
+  { label: 'Buyer & Seller Inspections ($110)', to: '/inspections/' },
+  { label: 'Digital Gift Cards', to: '/gift-cards/' },
+  { label: 'Paid DIY Guides ($5–$15)', to: '/guides/' },
+  { label: '3-Part Warranty', to: '/warranty/' },
+  { label: 'Service Policies', to: '/policies/' },
 ];
 
 export function Navbar({
@@ -84,15 +87,15 @@ export function Navbar({
           </div>
         </RouteLink>
 
-        {/* Desktop Multi-Page Navigation */}
-        <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
+        {/* Desktop Core Navigation (3 links + Phone + Live Quote = 5 core items) */}
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {DESKTOP_NAV_LINKS.map((link) => {
-            const active = pathname === link.to;
+            const active = pathname === normalizePathname(link.to);
             return (
               <RouteLink
                 key={link.to}
                 to={link.to}
-                className={`whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-colors xl:px-3.5 xl:text-sm ${
+                className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                   active
                     ? 'bg-white/12 text-white'
                     : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
@@ -104,31 +107,16 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Right Actions: Dispatch Inbox + Direct Call + Live Quote Pill */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        {/* Right Actions: Direct Phone (desktop) + Live Quote Pill + Mobile Menu */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <a
             href={`tel:${BUSINESS.phoneRaw}`}
             id="nav-phone-link"
-            className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white 2xl:inline-flex"
+            className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-4 py-2 text-sm font-semibold text-slate-100 transition-colors hover:border-white/25 hover:bg-white/[0.1] hover:text-white lg:inline-flex"
           >
             <Phone className="h-3.5 w-3.5 text-[#0EA5E9]" />
             <span className="tabular-nums">{BUSINESS.phoneDisplay}</span>
           </a>
-
-          <button
-            type="button"
-            id="nav-dispatch-inbox-btn"
-            onClick={onOpenDispatchInbox}
-            className="hidden min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-white/25 hover:bg-white/[0.1] md:inline-flex"
-          >
-            <Inbox className="h-3.5 w-3.5 text-[#0EA5E9]" />
-            <span>{admin ? 'Dispatch' : user ? 'My Quotes' : 'Inbox'}</span>
-            {inboxBadgeCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#10B981] px-1.5 text-[10px] font-bold text-slate-950 tabular-nums">
-                {inboxBadgeCount}
-              </span>
-            )}
-          </button>
 
           <button
             type="button"
@@ -161,7 +149,7 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Mobile Dropdown Navigation */}
+      {/* Mobile Dropdown Navigation (All Pages + 8 Service Towns + Dispatch Inbox) */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.nav
@@ -170,11 +158,11 @@ export function Navbar({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             aria-label="Mobile Navigation"
-            className="overflow-hidden border-t border-white/[0.08] bg-[#0B1120] lg:hidden"
+            className="max-h-[82vh] overflow-y-auto border-t border-white/[0.08] bg-[#0B1120] lg:hidden"
           >
             <div className="space-y-1 px-4 py-3">
               {MOBILE_NAV_LINKS.map((link) => {
-                const active = pathname === link.to;
+                const active = pathname === normalizePathname(link.to);
                 return (
                   <RouteLink
                     key={link.to}
@@ -191,6 +179,27 @@ export function Navbar({
                   </RouteLink>
                 );
               })}
+
+              {/* 8 Official NW Chicagoland Town Links */}
+              <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0EA5E9]">
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>NW Chicagoland Service Towns</span>
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {OFFICIAL_TOWNS.map((town) => (
+                    <RouteLink
+                      key={town.slug}
+                      to={`/${town.slug}/`}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-full border border-white/10 bg-[#070B14] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#0EA5E9]/50 hover:text-white"
+                    >
+                      {town.name}
+                    </RouteLink>
+                  ))}
+                </div>
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
@@ -215,6 +224,7 @@ export function Navbar({
                   </span>
                 )}
               </button>
+
               <div className="mt-2 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-slate-300">
                 <span>Call or Text Christopher</span>
                 <a

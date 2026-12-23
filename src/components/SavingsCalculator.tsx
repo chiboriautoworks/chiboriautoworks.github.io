@@ -35,7 +35,7 @@ export function SavingsCalculator({
   return (
     <section
       id="savings-calculator"
-      className="scroll-mt-20 bg-[#F8FAFC] py-12 text-slate-900 sm:py-16"
+      className="scroll-mt-20 bg-[#F8FAFC] py-8 text-slate-900 sm:py-10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -45,17 +45,17 @@ export function SavingsCalculator({
               Dealership vs. Chibori Auto Works
             </span>
           </div>
-          <h2 className="font-display mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-4xl">
+          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-3xl">
             See What You Keep in Your Pocket — and Your Weekend.
           </h2>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base">
+          <p className="mt-1.5 text-sm text-slate-600">
             Pick a job and slide between independent shop and dealership pricing
             to compare real labor cost and waiting-room hours lost.
           </p>
         </div>
 
         {/* Job Selector Tabs */}
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {SAVINGS_COMPARISONS.map((item) => {
             const active = item.id === selectedId;
             return (

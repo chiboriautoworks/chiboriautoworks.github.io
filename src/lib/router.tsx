@@ -46,7 +46,8 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
     const [pathPart, hashPart] = to.split('#');
     const nextPath = normalizePathname(pathPart || '/');
-    const fullTarget = hashPart ? `${nextPath}#${hashPart}` : nextPath;
+    const browserPath = nextPath === '/' ? '/' : `${nextPath}/`;
+    const fullTarget = hashPart ? `${browserPath}#${hashPart}` : browserPath;
 
     if (normalizePathname(window.location.pathname) !== nextPath) {
       window.history.pushState(null, '', fullTarget);

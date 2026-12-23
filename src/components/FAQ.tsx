@@ -26,7 +26,7 @@ export function FAQ() {
   return (
     <section
       id="reviews-faq"
-      className="scroll-mt-20 bg-[#F8FAFC] py-12 text-slate-900 sm:py-16"
+      className="scroll-mt-20 border-t border-slate-200/80 bg-white py-8 text-slate-900 sm:py-10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Honest Early-Launch Recent Completed Jobs + Leave a Google Review CTA */}
@@ -39,7 +39,7 @@ export function FAQ() {
                   Recent Completed Jobs
                 </span>
               </div>
-              <h2 className="font-display mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-4xl">
+              <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-3xl">
                 Real Driveway Work Across NW Chicagoland.
               </h2>
             </div>
@@ -50,7 +50,7 @@ export function FAQ() {
                 target="_blank"
                 rel="noopener noreferrer"
                 id="google-reviews-cta"
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-xs transition-all hover:border-slate-400 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-900 shadow-xs transition-all hover:border-slate-400 hover:bg-slate-50"
               >
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                 <span>Leave a Google Review</span>
@@ -61,7 +61,7 @@ export function FAQ() {
                 type="button"
                 id="google-reviews-cta"
                 onClick={() => setReviewPendingNote((v) => !v)}
-                className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-xs transition-all hover:border-slate-400 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-900 shadow-xs transition-all hover:border-slate-400 hover:bg-slate-50"
               >
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                 <span>Leave a Google Review</span>
@@ -69,11 +69,11 @@ export function FAQ() {
             )}
           </div>
 
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
             {RECENT_COMPLETED_JOBS.map((job) => (
               <article
                 key={job.id}
-                className="apple-light-card flex flex-col justify-between rounded-3xl p-5 sm:p-6"
+                className="apple-light-card flex flex-col justify-between rounded-3xl p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -86,18 +86,18 @@ export function FAQ() {
                     </span>
                   </div>
 
-                  <h3 className="font-display mt-3 text-lg font-bold text-slate-950">
+                  <h3 className="font-display mt-2.5 text-lg font-bold text-slate-950">
                     {job.vehicle}
                   </h3>
                   <p className="text-xs font-medium text-slate-500">
                     {job.engineSpec}
                   </p>
 
-                  <ul className="mt-3.5 space-y-2">
+                  <ul className="mt-3 space-y-1.5">
                     {job.workPerformed.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2 text-sm text-slate-700"
+                        className="flex items-start gap-2 text-xs text-slate-700 sm:text-sm"
                       >
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
                         <span>{item}</span>
@@ -106,24 +106,24 @@ export function FAQ() {
                   </ul>
                 </div>
 
-                <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">
+                <p className="mt-3.5 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-500">
                   {job.highlight}
                 </p>
               </article>
             ))}
 
             {/* Clean Leave a Google Review Card */}
-            <article className="flex flex-col justify-between rounded-3xl bg-[#070B14] p-5 text-white sm:p-6">
+            <article className="flex flex-col justify-between rounded-3xl bg-[#070B14] p-5 text-white">
               <div>
                 <div className="flex items-center gap-1 text-amber-400" aria-hidden="true">
                   {Array.from({ length: 5 }).map((_, idx) => (
                     <Star key={idx} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
-                <h3 className="font-display mt-3 text-lg font-bold text-white">
+                <h3 className="font-display mt-2.5 text-lg font-bold text-white">
                   Serviced Your Car Recently?
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
                   We&apos;re proud to earn every early review honestly—no fake
                   testimonials. Your review helps neighbors in Algonquin,
                   Barrington, Crystal Lake &amp; Elgin find transparent
@@ -131,14 +131,14 @@ export function FAQ() {
                 </p>
               </div>
 
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-4 space-y-2">
                 {hasGoogleReviewLink ? (
                   <a
                     href={GOOGLE_REVIEW_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     id="google-review-card-cta"
-                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#1C69D4] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1C69D4] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
                   >
                     <Star className="h-4 w-4 fill-amber-300 text-amber-300" />
                     <span>Leave a Google Review</span>
@@ -151,7 +151,7 @@ export function FAQ() {
                         'Hi Christopher! Here is my feedback on my recent Chibori Auto Works service:'
                       )}`}
                       id="google-review-card-cta"
-                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#1C69D4] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1C69D4] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
                     >
                       <MessageSquareText className="h-4 w-4" />
                       <span>Share Feedback / Request Review Link</span>
@@ -174,7 +174,7 @@ export function FAQ() {
         </div>
 
         {/* Smart Objection-Crushing FAQ Accordion */}
-        <div id="faq" className="mt-14 scroll-mt-20 grid gap-8 lg:grid-cols-12">
+        <div id="faq" className="mt-10 scroll-mt-20 grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <div className="flex items-center gap-3">
               <MotorsportRule />
@@ -182,7 +182,7 @@ export function FAQ() {
                 Straight Answers
               </span>
             </div>
-            <h2 className="font-display mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+            <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-3xl">
               Frequently Asked Questions.
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-600">

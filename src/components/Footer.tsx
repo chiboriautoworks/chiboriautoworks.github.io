@@ -24,13 +24,13 @@ interface FooterProps {
 }
 
 const SITE_LINKS = [
-  { label: 'Services & Add-Ons', to: '/services' },
-  { label: 'BMW / Euro Coding', to: '/bmw-euro' },
-  { label: 'Buyer & Seller Inspections', to: '/inspections' },
-  { label: '3-Part Warranty', to: '/warranty' },
-  { label: 'Business Policies', to: '/policies' },
-  { label: 'Digital Gift Cards', to: '/gift-cards' },
-  { label: 'Paid DIY Guides', to: '/guides' },
+  { label: 'Services & Add-Ons', to: '/services/' },
+  { label: 'BMW / Euro Coding', to: '/bmw-euro/' },
+  { label: 'Buyer & Seller Inspections', to: '/inspections/' },
+  { label: '3-Part Warranty', to: '/warranty/' },
+  { label: 'Business Policies', to: '/policies/' },
+  { label: 'Digital Gift Cards', to: '/gift-cards/' },
+  { label: 'Paid DIY Guides', to: '/guides/' },
 ];
 
 export function Footer({ onOpenDispatchInbox }: FooterProps) {
@@ -104,7 +104,7 @@ export function Footer({ onOpenDispatchInbox }: FooterProps) {
               {OFFICIAL_TOWNS.map((town) => (
                 <li key={town.slug}>
                   <RouteLink
-                    to={`/${town.slug}`}
+                    to={`/${town.slug}/`}
                     className="text-slate-400 transition-colors hover:text-white hover:underline"
                   >
                     {town.name}, {town.state}
@@ -202,10 +202,10 @@ export function Footer({ onOpenDispatchInbox }: FooterProps) {
             Service-Area Business serving Northwest Chicagoland, IL.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <RouteLink to="/warranty" className="hover:text-slate-300">
+            <RouteLink to="/warranty/" className="hover:text-slate-300">
               Warranty
             </RouteLink>
-            <RouteLink to="/policies" className="hover:text-slate-300">
+            <RouteLink to="/policies/" className="hover:text-slate-300">
               Policies &amp; Privacy
             </RouteLink>
             <span>Flat-rate labor · Zero parts markup · Torque-verified</span>

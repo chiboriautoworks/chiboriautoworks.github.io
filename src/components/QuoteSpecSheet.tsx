@@ -350,7 +350,7 @@ export function QuoteSpecSheet({
             {dynamicWarrantyDetail}
           </p>
           <RouteLink
-            to="/warranty"
+            to="/warranty/"
             onClick={() => onCloseDrawer?.()}
             className="mt-1.5 inline-block text-[11px] font-semibold text-[#7DD3FC] hover:underline"
           >
@@ -413,7 +413,7 @@ export function QuoteSpecSheet({
             <span>
               I agree to the{' '}
               <RouteLink
-                to="/policies"
+                to="/policies/"
                 onClick={() => onCloseDrawer?.()}
                 className="font-semibold text-[#7DD3FC] underline underline-offset-2 hover:text-white"
               >

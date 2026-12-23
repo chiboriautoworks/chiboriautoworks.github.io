@@ -1,21 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BundleCards } from './components/BundleCards';
 import { DispatchInboxModal } from './components/DispatchInboxModal';
 import { DrivewayConfigurator } from './components/DrivewayConfigurator';
 import { FAQ } from './components/FAQ';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
-import { MaintenanceCalculator } from './components/MaintenanceCalculator';
+import { HomePageTeasers } from './components/HomePageTeasers';
 import { MobileActionBar } from './components/MobileActionBar';
 import { Navbar } from './components/Navbar';
 import { QuoteSpecSheet } from './components/QuoteSpecSheet';
 import { SavingsCalculator } from './components/SavingsCalculator';
 import { ServiceAreaChecker } from './components/ServiceAreaChecker';
-import { TrustBento } from './components/TrustBento';
 import { YouTubeCinemaHub } from './components/YouTubeCinemaHub';
-import { OFFICIAL_TOWNS, calculateQuote } from './data/services';
+import { BUSINESS, OFFICIAL_TOWNS, calculateQuote } from './data/services';
 import {
   auth,
   isOwnerAdmin,
@@ -106,8 +104,17 @@ function AppShell() {
     [pathname]
   );
 
-  // Sync browser tab title per route
+  // Sync browser tab title & trailing-slash canonical link on route change
   useEffect(() => {
+    const canonicalHref =
+      pathname === '/'
+        ? `${BUSINESS.websiteUrl}/`
+        : `${BUSINESS.websiteUrl}${pathname}/`;
+    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.href = canonicalHref;
+    }
+
     if (matchedTown) {
       document.title = `Mobile Mechanic in ${matchedTown.name}, ${matchedTown.state} | Chibori Auto Works`;
       return;
@@ -215,17 +222,6 @@ function AppShell() {
         jackStandOilAddon: false,
       };
     });
-    goToConfigurator();
-  };
-
-  const handleToggleMultiCar = () => {
-    setQuote((prev) => ({
-      ...prev,
-      secondVehicle: {
-        ...prev.secondVehicle,
-        enabled: !prev.secondVehicle.enabled,
-      },
-    }));
     goToConfigurator();
   };
 
@@ -386,19 +382,12 @@ function AppShell() {
       );
     }
 
-    // Default Home Page
+    // Streamlined, fast-scrolling Home Page (duplications moved to dedicated routes + 1-row teasers)
     return (
       <>
         <Hero onStartQuote={goToConfigurator} />
 
-        <TrustBento />
-
-        <BundleCards
-          activeBundleId={quote.activeBundleId}
-          secondVehicleEnabled={quote.secondVehicle.enabled}
-          onSelectBundle={handleApplyBundle}
-          onToggleMultiCar={handleToggleMultiCar}
-        />
+        <HomePageTeasers />
 
         <DrivewayConfigurator
           quote={quote}
@@ -420,11 +409,6 @@ function AppShell() {
         <ServiceAreaChecker
           selectedTown={quote.vehicle.town}
           onSelectTownForQuote={handleSelectTownForQuote}
-        />
-
-        <MaintenanceCalculator
-          user={user}
-          onBookAhead={goToConfigurator}
         />
 
         <FAQ />

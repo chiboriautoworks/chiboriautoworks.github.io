@@ -37,11 +37,11 @@ export function YouTubeCinemaHub({
   return (
     <section
       id="youtube-hub"
-      className="relative scroll-mt-20 overflow-hidden bg-[#070B14] py-12 text-white sm:py-16"
+      className="relative scroll-mt-20 overflow-hidden bg-[#070B14] py-8 text-white sm:py-10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Cinema Section Header */}
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <div className="flex items-center gap-3">
               <MotorsportRule size="md" />
@@ -49,24 +49,24 @@ export function YouTubeCinemaHub({
                 Watch Us Wrench · Proof of Work
               </span>
             </div>
-            <h2 className="font-display mt-2.5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
+            <h2 className="font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
               ChiBori Garage on YouTube.
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
               Watch real diagnostics, revivals, BMW B58 craftsmanship, and
               honest driveway maintenance in action.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={BUSINESS.youtube.channelUrl}
               target="_blank"
               rel="noopener noreferrer"
               id="youtube-subscribe-cta"
-              className="inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-[#E11D48] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#E11D48]/25 transition-all hover:bg-[#BE123C] active:scale-[0.98]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E11D48] px-5 py-2 text-sm font-bold text-white shadow-lg shadow-[#E11D48]/25 transition-all hover:bg-[#BE123C] active:scale-[0.98]"
             >
-              <YouTubeMark className="h-5 w-5" />
+              <YouTubeMark className="h-4 w-4" />
               <span>Subscribe on YouTube</span>
             </a>
 
@@ -74,7 +74,7 @@ export function YouTubeCinemaHub({
               type="button"
               id="youtube-submit-car-cta"
               onClick={onSubmitCarForEpisode}
-              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:border-white/30 hover:bg-white/[0.12]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold text-white transition-all hover:border-white/30 hover:bg-white/[0.12]"
             >
               <Film className="h-4 w-4 text-[#0EA5E9]" />
               <span>Submit Your Car for an Episode</span>
@@ -83,7 +83,7 @@ export function YouTubeCinemaHub({
         </div>
 
         {/* Featured Ep. 1 Cinema Frame */}
-        <div className="mt-8 overflow-hidden rounded-3xl border border-white/12 bg-[#0B1120] shadow-2xl shadow-black/60">
+        <div className="mt-6 overflow-hidden rounded-3xl border border-white/12 bg-[#0B1120] shadow-2xl shadow-black/60">
           <div className="grid lg:grid-cols-12">
             {/* 16:9 Cinema Video Player — Centered Overlay Play Button (Zero Clipping) */}
             <div className="relative aspect-video w-full overflow-hidden bg-black lg:col-span-8">
@@ -131,23 +131,23 @@ export function YouTubeCinemaHub({
             </div>
 
             {/* Right Cinema Editorial Panel */}
-            <div className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-4">
+            <div className="flex flex-col justify-between p-5 lg:col-span-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E11D48]/20 px-3 py-1 text-xs font-bold text-[#FDA4AF]">
                   <YouTubeMark className="h-3.5 w-3.5" />
                   @ChiBoriGarage · Ep. 1
                 </span>
-                <h3 className="font-display mt-3 text-lg font-bold leading-snug text-white sm:text-xl">
+                <h3 className="font-display mt-2.5 text-lg font-bold leading-snug text-white">
                   {BUSINESS.youtube.featuredTitle}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
                   Real troubleshooting, zero fake drama. Follow along as
                   Christopher inspects fluids, tests charging &amp; battery
                   systems, runs live diagnostics, and brings a 4-year parked
                   Chrysler 300 back to life.
                 </p>
 
-                <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+                <div className="mt-3.5 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#34D399]">
                     <Sparkles className="h-4 w-4" />
                     <span>Feature Your Car &amp; Get a Bonus</span>
@@ -163,11 +163,11 @@ export function YouTubeCinemaHub({
                 </div>
               </div>
 
-              <div className="mt-5 space-y-2">
+              <div className="mt-4 space-y-2">
                 <button
                   type="button"
                   onClick={onSubmitCarForEpisode}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1C69D4] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1C69D4] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
                 >
                   <Film className="h-4 w-4" />
                   <span>Submit Your Car for an Episode</span>
@@ -176,7 +176,7 @@ export function YouTubeCinemaHub({
                   href={BUSINESS.youtube.featuredVideoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                  className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/[0.08] hover:text-white"
                 >
                   <span>Open Ep. 1 Directly on YouTube</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -186,54 +186,39 @@ export function YouTubeCinemaHub({
           </div>
         </div>
 
-        {/* Horizontal Scrollable Showcase of Featured Garage Builds */}
-        <div className="mt-8">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-base font-bold text-white sm:text-lg">
-              Featured &amp; Upcoming Garage Builds
-            </h3>
-            <span className="text-xs text-slate-400 md:hidden">Swipe →</span>
-          </div>
-
-          <div className="no-scrollbar mt-3.5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 md:grid md:grid-cols-3 md:overflow-visible">
-            {FEATURED_BUILDS.map((build) => (
-              <a
-                key={build.id}
-                href={build.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group min-w-[275px] snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#0B1120] transition-all hover:border-white/25 md:min-w-0"
-              >
-                <div className="relative aspect-[16/9] overflow-hidden bg-slate-900">
-                  <img
-                    src={build.image}
-                    alt={build.title}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070B14]/85 via-transparent to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full bg-[#070B14]/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-                    {build.tag}
-                  </span>
-                </div>
-                <div className="p-4">
-                  <h4 className="font-display text-sm font-bold text-white group-hover:text-[#0EA5E9] sm:text-base">
-                    {build.title}
-                  </h4>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                    {build.subtitle}
-                  </p>
-                  <span className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0EA5E9]">
-                    <span>{build.cta}</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
+        {/* Compact 1-Row Featured Builds Strip */}
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {FEATURED_BUILDS.map((build) => (
+            <a
+              key={build.id}
+              href={build.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1120] p-2.5 transition-all hover:border-white/25"
+            >
+              <img
+                src={build.image}
+                alt={build.title}
+                className="h-14 w-20 shrink-0 rounded-xl object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[10px] font-bold uppercase tracking-wider text-[#0EA5E9]">
+                  {build.tag}
+                </p>
+                <h3 className="font-display truncate text-sm font-bold text-white group-hover:text-[#0EA5E9]">
+                  {build.title}
+                </h3>
+                <p className="truncate text-[11px] text-slate-400">
+                  {build.subtitle}
+                </p>
+              </div>
+              <ExternalLink className="mr-1 h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-white" />
+            </a>
+          ))}
         </div>
 
         {/* Collapsible "Tools & Parts We Trust" Strip with FTC Disclosure */}
-        <div className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1120]">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1120]">
           <button
             type="button"
             id="tools-trust-toggle"

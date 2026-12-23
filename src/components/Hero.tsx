@@ -11,7 +11,7 @@ interface HeroProps {
 const TRUST_ITEMS: { label: string; to?: string }[] = [
   { label: 'Launch X431 Diagnostics' },
   { label: 'Torque-Verified Work' },
-  { label: WORKMANSHIP_GUARANTEE.badge, to: '/warranty' },
+  { label: WORKMANSHIP_GUARANTEE.badge, to: '/warranty/' },
   { label: 'Customer Parts Welcome' },
   { label: 'Open Sat & Sun 9–5' },
 ];
