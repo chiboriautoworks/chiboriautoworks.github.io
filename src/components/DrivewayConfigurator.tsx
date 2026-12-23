@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  AlertCircle,
   CalendarClock,
   CarFront,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
+  Clock,
   Copy,
   ExternalLink,
   Film,
@@ -16,34 +19,38 @@ import {
   MessageSquareText,
   Package,
   Plus,
-  ReceiptText,
   ShieldCheck,
   Sparkles,
   Tag,
   Wrench,
-  X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  BMW_CODING_PACKAGE,
+  BOOKING_DEPOSIT,
   BUNDLES,
   BUSINESS,
+  EMERGENCY_SURCHARGES,
   LEAD_SOURCE_OPTIONS,
   OFFICIAL_TOWNS,
   POPULAR_MAKES,
+  QUICK_ADDONS,
   SECOND_VEHICLE_JOBS,
   SERVICES,
   TIME_WINDOWS,
-  WORKMANSHIP_GUARANTEE,
   buildQuoteSummaryText,
   isEuroMake,
   submitQuoteToWebhook,
 } from '../data/services';
 import { createQuoteRecord, signInWithGoogle } from '../lib/firebase';
+import { RouteLink } from '../lib/router';
 import type {
   BatteryVariant,
   BrakeVariant,
   BundleId,
+  EmergencySurchargeId,
   EuroTierVariant,
+  InspectionVariant,
   PartsPreference,
   QuoteState,
   QuoteTotals,
@@ -51,13 +58,12 @@ import type {
   TimeWindowId,
 } from '../types/quote';
 import { MotorsportRule } from './MotorsportRule';
+import { QuoteSpecSheet } from './QuoteSpecSheet';
 
 interface DrivewayConfiguratorProps {
   quote: QuoteState;
   totals: QuoteTotals;
   user: User | null;
-  mobileDrawerOpen: boolean;
-  onCloseMobileDrawer: () => void;
   onOpenDispatchInbox: () => void;
   onUpdateQuote: (updater: (prev: QuoteState) => QuoteState) => void;
   onApplyBundle: (bundleId: BundleId, withJackStandOil?: boolean) => void;
@@ -69,8 +75,6 @@ export function DrivewayConfigurator({
   quote,
   totals,
   user,
-  mobileDrawerOpen,
-  onCloseMobileDrawer,
   onOpenDispatchInbox,
   onUpdateQuote,
   onApplyBundle,
@@ -87,6 +91,8 @@ export function DrivewayConfigurator({
     ok: boolean;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [addonsOpen, setAddonsOpen] = useState(false);
+  const [stepPolicyWarning, setStepPolicyWarning] = useState(false);
 
   const euroDetected = useMemo(
     () => isEuroMake(quote.vehicle.make),
@@ -151,6 +157,19 @@ export function DrivewayConfigurator({
     setSubmittedResult(null);
   };
 
+  const toggleAddon = (addonId: string) => {
+    onUpdateQuote((prev) => {
+      const exists = prev.selectedAddons.includes(addonId);
+      return {
+        ...prev,
+        selectedAddons: exists
+          ? prev.selectedAddons.filter((id) => id !== addonId)
+          : [...prev.selectedAddons, addonId],
+      };
+    });
+    setSubmittedResult(null);
+  };
+
   const setBrakeVariant = (variant: BrakeVariant) => {
     onUpdateQuote((prev) => ({
       ...prev,
@@ -174,6 +193,17 @@ export function DrivewayConfigurator({
     setSubmittedResult(null);
   };
 
+  const setInspectionVariant = (variant: InspectionVariant) => {
+    onUpdateQuote((prev) => ({
+      ...prev,
+      selectedServices: prev.selectedServices.includes('ppi-inspection')
+        ? prev.selectedServices
+        : [...prev.selectedServices, 'ppi-inspection'],
+      inspectionVariant: variant,
+    }));
+    setSubmittedResult(null);
+  };
+
   const setEuroTierVariant = (variant: EuroTierVariant) => {
     onUpdateQuote((prev) => ({
       ...prev,
@@ -186,6 +216,10 @@ export function DrivewayConfigurator({
   };
 
   const handleSaveToDispatchInbox = async () => {
+    if (!quote.policyAccepted) {
+      setStepPolicyWarning(true);
+      return;
+    }
     setSavingToInbox(true);
     setSaveAuthFallback(null);
     try {
@@ -214,6 +248,10 @@ export function DrivewayConfigurator({
 
   const handleGenerateQuote = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!quote.policyAccepted) {
+      setStepPolicyWarning(true);
+      return;
+    }
     setSubmitting(true);
     setSaveAuthFallback(null);
     try {
@@ -255,277 +293,6 @@ export function DrivewayConfigurator({
     !hasService('oil-change') &&
     !quote.jackStandOilAddon;
   const showObdCreditReassurance = hasService('obd-scan');
-
-  const townDisplay =
-    quote.vehicle.town === 'Other Nearby Town'
-      ? quote.vehicle.customTown.trim() || 'Other NW Chicagoland Town'
-      : quote.vehicle.town || 'Select your town';
-
-  const vehicleDisplay = [
-    quote.vehicle.year,
-    quote.vehicle.make,
-    quote.vehicle.model,
-    quote.vehicle.trim,
-  ]
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .join(' ');
-
-  const renderQuoteSpecSheet = (isDrawer = false) => (
-    <div
-      role={isDrawer ? 'dialog' : undefined}
-      aria-modal={isDrawer ? true : undefined}
-      aria-label={isDrawer ? 'Your Live Driveway Quote' : undefined}
-      className={
-        isDrawer
-          ? 'flex max-h-[86vh] flex-col overflow-hidden rounded-t-3xl border-t border-white/15 bg-[#0B1120] text-white shadow-2xl [color-scheme:dark]'
-          : 'slate-card sticky top-20 overflow-hidden rounded-3xl p-5 text-white'
-      }
-    >
-      {isDrawer && (
-        <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <ReceiptText className="h-5 w-5 text-[#0EA5E9]" />
-            <div>
-              <h3 className="font-display text-base font-bold text-white">
-                Your Live Driveway Quote
-              </h3>
-              <p className="text-xs text-slate-400">
-                Flat-rate labor · Pay only when complete
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Close quote drawer"
-            onClick={onCloseMobileDrawer}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-slate-200 hover:bg-white/15"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-      )}
-
-      {/* Scrollable Body (vehicle details + line items + guarantee) */}
-      <div className={isDrawer ? 'no-scrollbar flex-1 overflow-y-auto px-5 py-4' : ''}>
-        {!isDrawer && (
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0EA5E9]">
-                Live Build Sheet
-              </p>
-              <h3 className="font-display mt-0.5 text-lg font-bold text-white">
-                Driveway Quote Summary
-              </h3>
-            </div>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200 tabular-nums">
-              {totals.itemCount} {totals.itemCount === 1 ? 'item' : 'items'}
-            </span>
-          </div>
-        )}
-
-        {/* Vehicle & Town Pill Summary */}
-        <div className={`${isDrawer ? '' : 'mt-3.5'} space-y-1.5 rounded-2xl border border-white/[0.08] bg-[#070B14]/70 p-3 text-xs`}>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-400">Vehicle</span>
-            <span className="truncate font-semibold text-white">
-              {vehicleDisplay || 'Enter Year / Make / Model'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-400">Service Town</span>
-            <span className="font-semibold text-white">{townDisplay}</span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-400">Parts Mode</span>
-            <span className="font-semibold text-[#34D399]">
-              {quote.partsPreference === 'customer-supplied'
-                ? 'Your Parts ($0 Markup)'
-                : 'OEM Receipt Cost ($0)'}
-            </span>
-          </div>
-          {quote.leadSource && (
-            <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] pt-1.5">
-              <span className="text-slate-400">Heard Via</span>
-              <span className="font-semibold text-slate-200">
-                {quote.leadSource}
-              </span>
-            </div>
-          )}
-          {quote.referralCode.trim() && (
-            <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] pt-1.5">
-              <span className="text-slate-400">Referral Code</span>
-              <span className="rounded bg-[#1C69D4]/25 px-2 py-0.5 font-mono text-[11px] font-bold text-[#60A5FA]">
-                {quote.referralCode.trim().toUpperCase()}
-              </span>
-            </div>
-          )}
-          {quote.youtubeOptIn && (
-            <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] pt-1.5">
-              <span className="text-slate-400">ChiBori Garage YT</span>
-              <span className="font-semibold text-[#FB7185]">
-                Opted In (+Free Health Summary)
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Itemized Line Items */}
-        <div className="mt-3.5">
-          {totals.lineItems.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-4 text-center">
-              <p className="text-sm font-medium text-slate-200">
-                Your quote cart is empty
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Tap a curated bundle or pick any flat-rate service to see your
-                instant driveway total.
-              </p>
-            </div>
-          ) : (
-            <ul className="divide-y divide-white/[0.08]">
-              {totals.lineItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-start justify-between gap-3 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <p
-                      className={`text-sm font-semibold ${
-                        item.isCredit ? 'text-[#34D399]' : 'text-white'
-                      }`}
-                    >
-                      {item.label}
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
-                      {item.detail}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 text-sm font-bold tabular-nums ${
-                      item.isCredit
-                        ? 'text-[#34D399]'
-                        : item.isCustomQuote
-                          ? 'text-[#0EA5E9]'
-                          : 'text-white'
-                    }`}
-                  >
-                    {item.isCustomQuote
-                      ? 'Custom'
-                      : item.amount < 0
-                        ? `-$${Math.abs(item.amount)}`
-                        : `$${item.amount}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* Workmanship Guarantee Inside Quote Sheet & Mobile Drawer */}
-        <div className="mt-3.5 rounded-2xl border border-[#10B981]/25 bg-[#10B981]/[0.07] p-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#34D399]">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-            <span>{WORKMANSHIP_GUARANTEE.badge}</span>
-          </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-            {WORKMANSHIP_GUARANTEE.fullText}
-          </p>
-        </div>
-      </div>
-
-      {/* Pinned Total & 1-Tap Action Footer */}
-      <div
-        className={
-          isDrawer
-            ? 'shrink-0 border-t border-white/10 bg-[#070B14] px-5 pb-4 pt-3'
-            : 'mt-3.5'
-        }
-      >
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
-          {totals.savingsTotal > 0 && (
-            <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-[#34D399]">
-              <span>Limited-Time &amp; Bundle Savings</span>
-              <span className="tabular-nums">-${totals.savingsTotal}</span>
-            </div>
-          )}
-          <div className="flex items-baseline justify-between gap-2">
-            <div>
-              <p className="text-xs font-medium text-slate-300">
-                Estimated Flat Labor
-              </p>
-              {totals.estimatedHours > 0 && (
-                <p className="text-[11px] text-slate-400 tabular-nums">
-                  Est. driveway time: ~{totals.estimatedHours} hrs
-                </p>
-              )}
-            </div>
-            <div className="text-right">
-              <span className="font-display text-3xl font-extrabold text-white tabular-nums">
-                ${totals.finalTotal}
-                {totals.hasCustomQuote ? '+' : ''}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-3 space-y-2">
-          <a
-            href={smsHref}
-            id={isDrawer ? 'drawer-send-sms' : 'sidebar-send-sms'}
-            className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#1C69D4] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#2563EB] active:scale-[0.98]"
-          >
-            <MessageSquareText className="h-4 w-4" />
-            <span>Send Quote via Text (SMS)</span>
-          </a>
-
-          <div className="grid grid-cols-2 gap-2">
-            <a
-              href={mailtoHref}
-              id={isDrawer ? 'drawer-send-email' : 'sidebar-send-email'}
-              className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-slate-100 transition-colors hover:bg-white/[0.1]"
-            >
-              <Mail className="h-3.5 w-3.5 text-[#0EA5E9]" />
-              <span>Send Email</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={handleCopySummary}
-              className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-slate-100 transition-colors hover:bg-white/[0.1]"
-            >
-              {copied ? (
-                <>
-                  <ClipboardCheck className="h-3.5 w-3.5 text-[#34D399]" />
-                  <span className="text-[#34D399]">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 text-slate-300" />
-                  <span>Copy Summary</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {isDrawer && (
-            <button
-              type="button"
-              onClick={() => {
-                onCloseMobileDrawer();
-                document
-                  .getElementById('configurator')
-                  ?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="flex min-h-[36px] w-full cursor-pointer items-center justify-center rounded-full text-xs font-semibold text-slate-300 hover:text-white"
-            >
-              Edit Services in Configurator
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <section
@@ -1102,8 +869,49 @@ export function DrivewayConfigurator({
                         </div>
                       )}
 
+                      {service.id === 'ppi-inspection' && (
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.08] pt-3 pl-8">
+                          {(
+                            [
+                              {
+                                id: 'buyer' as InspectionVariant,
+                                label: 'Used-Car Buyer PPI · $110',
+                              },
+                              {
+                                id: 'seller' as InspectionVariant,
+                                label: 'Seller Inspection-Ready PDF · $110',
+                              },
+                            ] as const
+                          ).map((opt) => {
+                            const active =
+                              selected && quote.inspectionVariant === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                id={`inspection-variant-${opt.id}`}
+                                onClick={() => setInspectionVariant(opt.id)}
+                                className={`min-h-[34px] cursor-pointer rounded-full px-3 text-xs font-semibold transition-all tabular-nums ${
+                                  active
+                                    ? 'bg-white text-slate-950'
+                                    : 'border border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/[0.1]'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                          <RouteLink
+                            to="/inspections"
+                            className="ml-auto text-[11px] font-semibold text-[#7DD3FC] hover:underline"
+                          >
+                            Compare Buyer vs. Seller →
+                          </RouteLink>
+                        </div>
+                      )}
+
                       {service.id === 'euro-specialty' && (
-                        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/[0.08] pt-3 pl-8">
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.08] pt-3 pl-8">
                           {(
                             [
                               {
@@ -1115,8 +923,8 @@ export function DrivewayConfigurator({
                                 label: 'Euro Plus · +$25',
                               },
                               {
-                                id: 'coding-quote' as EuroTierVariant,
-                                label: 'BimmerCode Custom',
+                                id: 'coding-package' as EuroTierVariant,
+                                label: `Coding Package · ${BMW_CODING_PACKAGE.priceRangeDisplay}`,
                               },
                             ] as const
                           ).map((opt) => {
@@ -1138,11 +946,103 @@ export function DrivewayConfigurator({
                               </button>
                             );
                           })}
+                          <RouteLink
+                            to="/bmw-euro"
+                            className="ml-auto text-[11px] font-semibold text-[#7DD3FC] hover:underline"
+                          >
+                            Pick Coding Toggles →
+                          </RouteLink>
                         </div>
                       )}
                     </div>
                   );
                 })}
+              </div>
+
+              {/* Collapsible Quick On-Site Add-Ons Drawer (9 High-Margin Add-Ons) */}
+              <div className="mt-4 rounded-2xl border border-white/10 bg-[#070B14]/80">
+                <button
+                  type="button"
+                  id="config-toggle-quick-addons"
+                  aria-expanded={addonsOpen}
+                  onClick={() => setAddonsOpen((v) => !v)}
+                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left"
+                >
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#0EA5E9]">
+                      Quick On-Site Add-Ons ({QUICK_ADDONS.length} Available)
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      Headlight restoration, engine bay detail, tire rotation,
+                      spark plugs, wipers, key fob battery &amp; fluids.
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {quote.selectedAddons.length > 0 && (
+                      <span className="rounded-full bg-[#10B981]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#34D399] tabular-nums">
+                        {quote.selectedAddons.length} selected
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`h-4 w-4 text-slate-300 transition-transform ${
+                        addonsOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </div>
+                </button>
+
+                <AnimatePresence>
+                  {addonsOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="overflow-hidden border-t border-white/[0.08]"
+                    >
+                      <div className="grid gap-2.5 p-4 sm:grid-cols-2">
+                        {QUICK_ADDONS.map((addon) => {
+                          const active = quote.selectedAddons.includes(addon.id);
+                          return (
+                            <button
+                              key={addon.id}
+                              type="button"
+                              id={`config-addon-${addon.id}`}
+                              onClick={() => toggleAddon(addon.id)}
+                              className={`flex cursor-pointer items-start justify-between gap-2.5 rounded-xl border p-3 text-left transition-all ${
+                                active
+                                  ? 'border-[#1C69D4] bg-[#1C69D4]/20 text-white'
+                                  : 'border-white/10 bg-white/[0.03] text-slate-200 hover:border-white/25'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-white">
+                                  {addon.name}
+                                </p>
+                                <p className="mt-0.5 text-[11px] text-slate-400">
+                                  {addon.partsNote} · {addon.durationLabel}
+                                </p>
+                              </div>
+                              <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-[#34D399] tabular-nums">
+                                {addon.priceDisplay}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-2.5 text-xs">
+                        <span className="text-slate-400">
+                          Want full details on each add-on?
+                        </span>
+                        <RouteLink
+                          to="/services"
+                          className="font-semibold text-[#7DD3FC] hover:underline"
+                        >
+                          Open Full Services Menu →
+                        </RouteLink>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* SMART CONTEXTUAL IN-CART UPSELLS */}
@@ -1662,6 +1562,86 @@ export function DrivewayConfigurator({
                 />
               </div>
 
+              {/* Optional Emergency / After-Hours / Holiday Dispatch Toggle */}
+              <div className="mt-4 rounded-2xl border border-white/10 bg-[#070B14]/75 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="step5-surcharge-select"
+                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-300"
+                  >
+                    <Clock className="h-3.5 w-3.5 text-[#0EA5E9]" />
+                    <span>Optional Emergency / After-Hours / Holiday Pricing</span>
+                  </label>
+                  <span className="text-[11px] text-slate-400">
+                    Optional · Disclosed upfront
+                  </span>
+                </div>
+                <select
+                  id="step5-surcharge-select"
+                  value={quote.emergencySurcharge}
+                  onChange={(e) =>
+                    onUpdateQuote((p) => ({
+                      ...p,
+                      emergencySurcharge: e.target.value as EmergencySurchargeId,
+                    }))
+                  }
+                  className="mt-2 h-11 w-full rounded-xl border border-white/12 bg-[#0B1120] px-3 text-sm text-white focus:border-[#1C69D4] focus:outline-none"
+                >
+                  {EMERGENCY_SURCHARGES.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Required Business Policies Agreement Checkbox */}
+              <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-slate-200">
+                  <input
+                    type="checkbox"
+                    id="step5-policy-checkbox"
+                    checked={quote.policyAccepted}
+                    onChange={(e) => {
+                      onUpdateQuote((p) => ({
+                        ...p,
+                        policyAccepted: e.target.checked,
+                      }));
+                      if (e.target.checked) setStepPolicyWarning(false);
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#1C69D4]"
+                  />
+                  <span>
+                    I acknowledge the{' '}
+                    <RouteLink
+                      to="/policies"
+                      className="font-semibold text-[#7DD3FC] underline underline-offset-2 hover:text-white"
+                    >
+                      Chibori Auto Works Business Policies
+                    </RouteLink>{' '}
+                    (${BOOKING_DEPOSIT} deposit credited toward final bill, free
+                    24h reschedule, flat paved driveway safety, and pause-and-approve
+                    rust/seized fastener rule) and{' '}
+                    <RouteLink
+                      to="/warranty"
+                      className="font-semibold text-[#34D399] underline underline-offset-2 hover:text-white"
+                    >
+                      3-Part Warranty
+                    </RouteLink>
+                    .
+                  </span>
+                </label>
+                {stepPolicyWarning && !quote.policyAccepted && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#FDA4AF]">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>
+                      Please check the policy acknowledgment box above before
+                      locking in or saving your quote.
+                    </span>
+                  </p>
+                )}
+              </div>
+
               {/* Submit Buttons */}
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
@@ -1809,7 +1789,7 @@ export function DrivewayConfigurator({
                         </button>
                       )}
                       <span className="text-[11px] text-slate-400">
-                        Zero upfront fees · Paid after torque verification
+                        ${BOOKING_DEPOSIT} deposit credited · Balance due on completion
                       </span>
                     </div>
                   </motion.div>
@@ -1820,34 +1800,14 @@ export function DrivewayConfigurator({
 
           {/* Right 4 Columns: Persistent Sticky Quote Build Sheet (Desktop) */}
           <aside className="hidden lg:col-span-4 lg:block">
-            {renderQuoteSpecSheet(false)}
+            <QuoteSpecSheet
+              quote={quote}
+              totals={totals}
+              onUpdateQuote={onUpdateQuote}
+            />
           </aside>
         </form>
       </div>
-
-      {/* Smooth Mobile Bottom-Sheet Quote Drawer */}
-      <AnimatePresence>
-        {mobileDrawerOpen && (
-          <div className="fixed inset-0 z-50 flex items-end lg:hidden">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={onCloseMobileDrawer}
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="relative z-10 w-full"
-            >
-              {renderQuoteSpecSheet(true)}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

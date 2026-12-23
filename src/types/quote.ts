@@ -9,9 +9,15 @@ export type ServiceId =
 
 export type BrakeVariant = 'front' | 'rear' | 'all4';
 export type BatteryVariant = 'standard' | 'euro-reg';
-export type EuroTierVariant = 'tier-15' | 'tier-25' | 'coding-quote';
+export type EuroTierVariant = 'tier-15' | 'tier-25' | 'coding-package';
+export type InspectionVariant = 'buyer' | 'seller';
 export type PartsPreference = 'customer-supplied' | 'source-oem';
 export type TimeWindowId = 'weekend' | 'weekday' | 'evening';
+export type EmergencySurchargeId =
+  | 'none'
+  | 'same-day-rush'
+  | 'after-hours'
+  | 'holiday';
 
 export type BundleId =
   | 'driveway-refresh'
@@ -37,12 +43,16 @@ export interface QuoteState {
   vehicle: VehicleInfo;
   partsPreference: PartsPreference;
   selectedServices: ServiceId[];
+  selectedAddons: string[];
   brakeVariant: BrakeVariant;
   batteryVariant: BatteryVariant;
   euroTierVariant: EuroTierVariant;
+  inspectionVariant: InspectionVariant;
   jackStandOilAddon: boolean;
   activeBundleId: BundleId | null;
   secondVehicle: SecondVehicleInfo;
+  emergencySurcharge: EmergencySurchargeId;
+  policyAccepted: boolean;
   referralCode: string;
   leadSource: string;
   youtubeOptIn: boolean;

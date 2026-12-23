@@ -7,6 +7,7 @@ import {
   OFFICIAL_TOWNS,
   WORKMANSHIP_GUARANTEE,
 } from '../data/services';
+import { RouteLink } from '../lib/router';
 import { MotorsportRule } from './MotorsportRule';
 
 interface ServiceAreaCheckerProps {
@@ -221,7 +222,15 @@ export function ServiceAreaChecker({
 
               <div className="mt-3.5 flex items-start gap-2 rounded-2xl border border-[#10B981]/25 bg-emerald-50/70 p-3 text-xs text-slate-700">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
-                <span>{WORKMANSHIP_GUARANTEE.fullText}</span>
+                <span>
+                  {WORKMANSHIP_GUARANTEE.fullText}{' '}
+                  <RouteLink
+                    to="/warranty"
+                    className="font-bold text-[#065F46] underline underline-offset-2 hover:text-[#1C69D4]"
+                  >
+                    Read 3-Part Warranty →
+                  </RouteLink>
+                </span>
               </div>
 
               <button
@@ -243,6 +252,15 @@ export function ServiceAreaChecker({
                 </span>
                 <ArrowRight className="h-4 w-4" />
               </button>
+
+              {!zipMatch && (
+                <RouteLink
+                  to={`/${activeTownObj.slug}`}
+                  className="mt-2.5 flex min-h-[40px] w-full items-center justify-center rounded-full text-xs font-semibold text-[#1C69D4] hover:underline"
+                >
+                  View {activeTownObj.name}, {activeTownObj.state} Local Service Page →
+                </RouteLink>
+              )}
             </motion.div>
           </div>
         </div>

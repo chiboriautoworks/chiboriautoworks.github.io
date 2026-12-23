@@ -1,6 +1,7 @@
 import { ArrowRight, CarFront, Check, ShieldCheck, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BUNDLES, WORKMANSHIP_GUARANTEE } from '../data/services';
+import { RouteLink } from '../lib/router';
 import type { BundleId } from '../types/quote';
 import { MotorsportRule } from './MotorsportRule';
 
@@ -214,7 +215,13 @@ export function BundleCards({
                 {WORKMANSHIP_GUARANTEE.badge}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                {WORKMANSHIP_GUARANTEE.fullText}
+                {WORKMANSHIP_GUARANTEE.fullText}{' '}
+                <RouteLink
+                  to="/warranty"
+                  className="font-bold text-[#065F46] underline underline-offset-2 hover:text-[#1C69D4]"
+                >
+                  Full 3-Part Warranty →
+                </RouteLink>
               </p>
             </div>
           </div>

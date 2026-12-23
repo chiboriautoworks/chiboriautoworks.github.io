@@ -1,5 +1,6 @@
 import type {
   BundleId,
+  EmergencySurchargeId,
   QuoteLineItem,
   QuoteState,
   QuoteTotals,
@@ -8,25 +9,85 @@ import type {
 } from '../types/quote';
 
 /**
+ * ============================================================================
  * EDITABLE CONSTANTS — UPDATE ONCE HERE TO REFLECT SITEWIDE
+ * ============================================================================
  */
 
-/**
- * Paste your verified Google Business Profile review link here once ready
- * (e.g. 'https://g.page/r/YOUR_PROFILE_CODE/review').
- * Wired to both the Recent Completed Jobs review card CTA and the Footer link.
- */
+/** Verified Google Business Profile review link (wired to review cards & footer). */
 export const GOOGLE_REVIEW_URL = 'https://g.page/r/CUK7V8iknteYEBM/review';
 
+/** Warranty coverage duration (months) & mileage limit (miles). */
+export const WARRANTY_MONTHS = 12;
+export const WARRANTY_MILES = 12000;
+
+/** Refundable/credited appointment deposit in USD (credited toward final bill). */
+export const BOOKING_DEPOSIT = 25;
+
+/** Editable optional emergency / after-hours / holiday callout surcharges (USD). */
+export const EMERGENCY_SURCHARGES: {
+  id: EmergencySurchargeId;
+  label: string;
+  shortLabel: string;
+  amount: number;
+  description: string;
+}[] = [
+  {
+    id: 'none',
+    label: 'Standard Scheduling ($0)',
+    shortLabel: 'Standard ($0)',
+    amount: 0,
+    description: 'Normal Mon–Sun 9 AM–5 PM & Mon–Fri 5–7 PM appointment hours.',
+  },
+  {
+    id: 'same-day-rush',
+    label: 'Same-Day Rush Dispatch (+$35)',
+    shortLabel: 'Same-Day Rush (+$35)',
+    amount: 35,
+    description: 'Priority same-day driveway dispatch when schedule allows.',
+  },
+  {
+    id: 'after-hours',
+    label: 'After-Hours Emergency (Post-7 PM) (+$55)',
+    shortLabel: 'Post-7 PM (+$55)',
+    amount: 55,
+    description: 'Urgent evening callout after 7:00 PM (battery, no-start, scan).',
+  },
+  {
+    id: 'holiday',
+    label: 'Major Holiday Callout (+$65)',
+    shortLabel: 'Holiday (+$65)',
+    amount: 65,
+    description: 'Priority driveway service on major US holidays.',
+  },
+];
+
+/** Editable BMW / European Coding flat-rate package range (zero parts cost). */
+export const BMW_CODING_PACKAGE = {
+  minPrice: 65,
+  maxPrice: 120,
+  defaultQuotePrice: 85,
+  priceRangeDisplay: '$65–$120',
+  batteryRegPrice: 85,
+} as const;
+
 /**
- * Editable Workmanship Guarantee copy displayed in the Hero trust bar,
- * Service/Pricing sections, and Live Quote Drawer / Build Sheet.
+ * Editable checkout URL for Digital Gift Cards (Square eGift Cards or Stripe Payment Link).
+ * Leave empty '' to use the built-in instant SMS/Email Gift Card Request flow.
+ */
+export const GIFT_CARD_CHECKOUT_URL = '';
+
+export const GIFT_CARD_PRESETS = [50, 75, 100, 200] as const;
+
+/**
+ * Editable Workmanship Guarantee copy (automatically references WARRANTY_MONTHS / WARRANTY_MILES).
  */
 export const WORKMANSHIP_GUARANTEE = {
-  badge: 'Workmanship Guarantee',
-  shortNote: 'Written service records & split-beam torque verification',
-  fullText:
-    'Workmanship Guarantee — transparent flat-rate labor, backed by clear written service records. Customer-supplied parts carry labor-only coverage; Chibori-sourced parts carry manufacturer warranty.',
+  badge: `${WARRANTY_MONTHS}-Mo / ${(WARRANTY_MILES / 1000).toFixed(0)}k-Mi Warranty`,
+  shortBadge: 'Workmanship Guarantee',
+  sourcedSummary: `Parts + Labor Covered (${WARRANTY_MONTHS} mo / ${(WARRANTY_MILES / 1000).toFixed(0)}k mi workmanship + manufacturer/store parts warranty)`,
+  byopSummary: `Labor-Only Coverage (${WARRANTY_MONTHS} mo / ${(WARRANTY_MILES / 1000).toFixed(0)}k mi workmanship on installation; parts covered by your supplier)`,
+  fullText: `Workmanship Guarantee — ${WARRANTY_MONTHS} months / ${WARRANTY_MILES.toLocaleString()} miles on flat-rate workmanship, backed by clear written service records. Customer-supplied parts carry labor-only coverage; Chibori-sourced parts carry manufacturer/store warranty.`,
 } as const;
 
 export const LEAD_SOURCE_OPTIONS = [
@@ -38,8 +99,7 @@ export const LEAD_SOURCE_OPTIONS = [
 ] as const;
 
 /**
- * CHIBORI AUTO WORKS — CENTRAL CONFIGURATION
- * Update any price, bundle, service town, video link, affiliate link, or webhook URL here.
+ * CHIBORI AUTO WORKS — CENTRAL BUSINESS CONFIGURATION
  */
 export const BUSINESS = {
   name: 'Chibori Auto Works',
@@ -66,59 +126,141 @@ export const BUSINESS = {
     featuredEpisodeLabel: 'Episode 01 · Revival Build',
   },
   googleReviewsUrl: GOOGLE_REVIEW_URL,
-  // Optional: set a Formspree, Make.com, n8n, or Zapier webhook URL here for secondary CRM sync
   webhookUrl: '',
   payments: ['Square Tap-to-Pay', 'Zelle', 'Cash'],
 } as const;
 
-export const OFFICIAL_TOWNS = [
+export interface OfficialTown {
+  name: string;
+  slug: string;
+  state: string;
+  county: string;
+  zips: readonly string[];
+  driveNote: string;
+  localHighlight: string;
+  popularServices: readonly string[];
+}
+
+export const OFFICIAL_TOWNS: readonly OfficialTown[] = [
   {
     name: 'Algonquin',
+    slug: 'algonquin-il',
     state: 'IL',
+    county: 'McHenry & Kane Counties',
     zips: ['60102'],
     driveNote: 'Core dispatch zone · Same-week & weekend slots open',
+    localHighlight:
+      'Fast mobile coverage from Randall Road neighborhoods to Fox River driveways—zero waiting room trips.',
+    popularServices: [
+      '4-Wheel Brake Pads & Rotors ($400 Limited-Time)',
+      'The Driveway Refresh Oil + Cabin Filter ($100)',
+      'Launch X431 OBD-II Diagnostics ($65)',
+    ],
   },
   {
     name: 'Barrington',
+    slug: 'barrington-il',
     state: 'IL',
+    county: 'Lake & Cook Counties',
     zips: ['60010', '60011'],
     driveNote: 'BMW & European driveway specialty popular here · Weekend slots open',
+    localHighlight:
+      'Dealer-grade BMW, Audi, Porsche & Mercedes driveway care—BimmerCode coding, AGM battery registration, and OEM zero-markup brakes.',
+    popularServices: [
+      'BMW / Euro Coding Package ($65–$120)',
+      'Battery Replacement + BMW/Euro Registration ($85)',
+      '4-Wheel Brake Pads & Rotors ($400 Limited-Time)',
+    ],
   },
   {
     name: 'Carpentersville',
+    slug: 'carpentersville-il',
     state: 'IL',
+    county: 'Kane County',
     zips: ['60110'],
     driveNote: 'Fast mobile arrival · Evening quick-job & weekend slots open',
+    localHighlight:
+      'Quick weekday evening 5–7 PM appointments and full Sat–Sun availability right in your driveway.',
+    popularServices: [
+      'Standard Oil & Filter Change ($75 labor)',
+      'Battery Replacement & Terminal Seal ($65 / +$25)',
+      'OBD-II Multi-Module Scan ($65 · $25 credited)',
+    ],
   },
   {
     name: 'Crystal Lake',
+    slug: 'crystal-lake-il',
     state: 'IL',
+    county: 'McHenry County',
     zips: ['60012', '60014', '60039'],
     driveNote: 'Core dispatch zone · Full brake & oil driveway service available',
+    localHighlight:
+      'Serving Route 14, Three Oaks, and Crystal Lake residential driveways 7 days a week with torque-verified work.',
+    popularServices: [
+      '4-Wheel Brake Pads & Rotors ($400 Limited-Time)',
+      'Pre-Purchase / Seller Inspection ($110)',
+      'Multi-Car Household Saver (-$15 off 2nd car)',
+    ],
   },
   {
     name: 'Elgin',
+    slug: 'elgin-il',
     state: 'IL',
+    county: 'Kane & Cook Counties',
     zips: ['60120', '60121', '60123', '60124'],
     driveNote: 'Zero callout markup · Diagnostics & multi-car visits available',
+    localHighlight:
+      'Transparent flat-rate driveway maintenance across west & east Elgin with zero surprise shop supply charges.',
+    popularServices: [
+      'Brake Pads & Rotors ($210/axle · $400 all 4)',
+      'Launch X431 Diagnostics ($65 · $25 credited)',
+      'Headlight Restoration ($75–$110/pair)',
+    ],
   },
   {
     name: 'Huntley',
+    slug: 'huntley-il',
     state: 'IL',
+    county: 'McHenry & Kane Counties',
     zips: ['60142'],
     driveNote: 'Popular for 2-car household visits · Weekend slots open',
+    localHighlight:
+      'Ideal for Del Webb Sun City, Talamore, and Route 47 commuters—knock out two family vehicles in one weekend driveway visit.',
+    popularServices: [
+      'Multi-Car Household Oil & Filter Visits (-$15 2nd car)',
+      'The Driveway Refresh Bundle ($100)',
+      'Tire Rotation + Tread/PSI Report ($40)',
+    ],
   },
   {
     name: 'Lake in the Hills',
+    slug: 'lake-in-the-hills-il',
     state: 'IL',
+    county: 'McHenry County',
     zips: ['60156'],
     driveNote: 'Core dispatch zone · Fast driveway response 7 days a week',
+    localHighlight:
+      'Minutes away for quick evening oil/battery jobs and weekend 4-wheel brake overhauls with protective drip mats.',
+    popularServices: [
+      '4-Wheel Brake Pads & Rotors ($400 Limited-Time)',
+      'The Driveway Refresh ($100 flat labor)',
+      'Seller Inspection-Ready Report ($110)',
+    ],
   },
   {
     name: 'South Barrington',
+    slug: 'south-barrington-il',
     state: 'IL',
+    county: 'Cook County',
     zips: ['60010'],
     driveNote: 'BMW / Euro battery registration & torque-verified brake service',
+    localHighlight:
+      'White-glove driveway maintenance near The Arboretum—bring your FCP Euro OEM parts or let us source at exact receipt cost.',
+    popularServices: [
+      'BMW / European Coding Package ($65–$120)',
+      'OEM-Spec Brakes & Split-Beam Torque ($210/axle · $400 all 4)',
+      'Engine Bay Detail & Dressing ($45–$65)',
+    ],
   },
 ] as const;
 
@@ -262,19 +404,19 @@ export const SERVICES: ServiceDefinition[] = [
   },
   {
     id: 'ppi-inspection',
-    name: 'Pre-Purchase / Suspension Inspection',
-    shortName: 'Pre-Purchase Inspection',
+    name: 'Pre-Purchase or Seller Inspection',
+    shortName: 'Buyer / Seller Inspection',
     basePrice: 110,
     priceDisplay: '$110',
-    partsNote: 'Flat rate',
+    partsNote: 'Flat rate · Stamped PDF',
     durationLabel: '1.0 hr',
     hours: 1.0,
     description:
-      'Before you buy a used car or chase a clunk: full underbody/suspension check, brake & tire wear, fluid condition, and full Launch X431 OBD-II scan.',
+      'For Used-Car Buyers (pre-purchase check + $25 future maintenance credit) OR Used-Car Sellers ("Inspection-Ready Report" stamped PDF scorecard for Craigslist/AutoTrader listings).',
     highlights: [
-      'Full Launch X431 multi-module scan included',
-      'Brake pad, rotor & suspension joint check',
-      '$25 credit toward your first maintenance visit',
+      'Full Launch X431 multi-module scan + battery test',
+      'Brakes, tires, fluids, leaks & suspension scorecard',
+      'Buyer negotiation report OR Seller stamped listing PDF',
     ],
   },
   {
@@ -298,19 +440,322 @@ export const SERVICES: ServiceDefinition[] = [
   {
     id: 'euro-specialty',
     name: 'BMW / European Specialty & Coding',
-    shortName: 'BMW / Euro Specialty',
+    shortName: 'BMW / Euro Coding & Tier',
     basePrice: 15,
-    priceDisplay: '+$15–$25 / Custom',
-    partsNote: 'Euro tier & BimmerCode',
+    priceDisplay: '+$15–$25 · Coding $65–$120',
+    partsNote: 'Zero parts cost on coding',
+    durationLabel: '0.5–1.0 hr',
+    hours: 0.5,
+    description:
+      '+$15–$25 Euro specialty tier on standard maintenance, or our $65–$120 flat BMW / European Coding Package (G30/G20, E90/E60/F10/F30, VW/Audi).',
+    highlights: [
+      'BMW G30 / G20 & E90/F10/F30 BimmerCode unlocks',
+      'Zero parts cost · Done in your driveway in 30–45 min',
+      'Electronic parking brake & AGM battery registration ($85)',
+    ],
+  },
+];
+
+/**
+ * Editable High-Margin Quick On-Site Add-Ons & Mechanical Packages
+ * Update any price, range, or duration right here.
+ */
+export interface QuickAddonDefinition {
+  id: string;
+  name: string;
+  category: 'Appearance & Quick Wins' | 'Preventative Maintenance' | 'Under-Hood & Fluids';
+  priceDisplay: string;
+  estimateAmount: number;
+  isRange?: boolean;
+  partsNote: string;
+  durationLabel: string;
+  hours: number;
+  description: string;
+}
+
+export const QUICK_ADDONS: QuickAddonDefinition[] = [
+  {
+    id: 'headlight-restoration',
+    name: 'Headlight Restoration (Pair)',
+    category: 'Appearance & Quick Wins',
+    priceDisplay: '$75–$110 / pair',
+    estimateAmount: 85,
+    isRange: true,
+    partsNote: 'Includes UV clear seal',
+    durationLabel: '0.75 hr',
+    hours: 0.75,
+    description:
+      'Multi-stage wet sanding, machine compound/polish, and UV ceramic clear-coat seal to restore night visibility and curb appeal.',
+  },
+  {
+    id: 'engine-bay-detail',
+    name: 'Engine Bay Detail & Dressing',
+    category: 'Appearance & Quick Wins',
+    priceDisplay: '$45–$65',
+    estimateAmount: 55,
+    isRange: true,
+    partsNote: 'Supplies included',
     durationLabel: '0.5 hr',
     hours: 0.5,
     description:
-      '+$15–$25 specialty tier on standard European maintenance (BMW, Audi, Mercedes, Porsche, VW), or custom quote for BimmerCode / BimmerLink coding & advanced diagnostics.',
-    highlights: [
-      'BMW G30 / B58 & Euro-platform experience',
-      'BimmerCode & BimmerLink coding available',
-      'Electronic parking brake & service resets',
+      'Safe water-controlled degrease, dry air purge, and non-greasy OEM satin trim dressing—great before selling or after an oil change.',
+  },
+  {
+    id: 'wiper-washer',
+    name: 'Wiper Blade Swap + Washer Fluid Top-Off',
+    category: 'Appearance & Quick Wins',
+    priceDisplay: '$20',
+    estimateAmount: 20,
+    partsNote: '+ blades at $0 markup',
+    durationLabel: '0.2 hr',
+    hours: 0.2,
+    description:
+      'Fresh beam wiper install (front/rear) plus Illinois winter-grade washer fluid top-off while we are already at your car.',
+  },
+  {
+    id: 'tire-rotation',
+    name: 'Tire Rotation + Tread & PSI Report',
+    category: 'Preventative Maintenance',
+    priceDisplay: '$40',
+    estimateAmount: 40,
+    partsNote: 'Torque-verified lugs',
+    durationLabel: '0.5 hr',
+    hours: 0.5,
+    description:
+      'Pattern-correct rotation, split-beam torque verification, 32nds tread depth measurement, and door-jamb PSI calibration.',
+  },
+  {
+    id: 'terminal-seal',
+    name: 'Battery Terminal Cleaning & Seal',
+    category: 'Preventative Maintenance',
+    priceDisplay: '$25',
+    estimateAmount: 25,
+    partsNote: 'Protector included',
+    durationLabel: '0.25 hr',
+    hours: 0.25,
+    description:
+      'Neutralize acid corrosion, wire-brush posts & clamps, tighten connections, and coat with anti-corrosion dielectric sealant.',
+  },
+  {
+    id: 'key-fob-battery',
+    name: 'Key Fob Battery Swap',
+    category: 'Appearance & Quick Wins',
+    priceDisplay: '$10–$15',
+    estimateAmount: 12,
+    isRange: true,
+    partsNote: 'Fresh CR2032 / lithium cell included',
+    durationLabel: '0.1 hr',
+    hours: 0.1,
+    description:
+      'Quick swap for weak smart-key / BMW comfort-access fobs while servicing your car—no dealership $40 fob markup.',
+  },
+  {
+    id: 'serpentine-belt',
+    name: 'Serpentine Belt & Tensioner Package',
+    category: 'Under-Hood & Fluids',
+    priceDisplay: '$135+',
+    estimateAmount: 135,
+    isRange: true,
+    partsNote: '+ parts (0% markup)',
+    durationLabel: '1.25 hrs',
+    hours: 1.25,
+    description:
+      'Replace cracked/squealing accessory belt, automatic tensioner, and idler pulleys before a roadside snap leaves you stranded.',
+  },
+  {
+    id: 'spark-plugs-coils',
+    name: 'Spark Plugs & Ignition Coils',
+    category: 'Under-Hood & Fluids',
+    priceDisplay: '$120+',
+    estimateAmount: 120,
+    isRange: true,
+    partsNote: '+ parts (0% markup)',
+    durationLabel: '1.0–1.75 hrs',
+    hours: 1.25,
+    description:
+      'Inline-4, B58 inline-6, and V6 plug & coil refreshes—torqued to exact OEM spec to eliminate misfires and restore MPG.',
+  },
+  {
+    id: 'fluid-services',
+    name: 'Fluid Services (Brake Bleed, Coolant, Diffs / Transfer Case)',
+    category: 'Under-Hood & Fluids',
+    priceDisplay: '$85–$140',
+    estimateAmount: 95,
+    isRange: true,
+    partsNote: '+ OEM-spec fluid (0% markup)',
+    durationLabel: '1.0 hr',
+    hours: 1.0,
+    description:
+      'Pressure brake fluid flush (DOT 4 LV), coolant drain & vacuum fill, or AWD differential & transfer case fluid service.',
+  },
+];
+
+/** BMW / European Coding Real Toggle Catalog (/bmw-euro) */
+export const BMW_CODING_GENERATIONS = [
+  {
+    id: 'newer-g-series',
+    title: 'Newer BMW Platforms (G30 5-Series, G20 3-Series, G01 X3, G05 X5)',
+    subtitle: 'Modern BimmerCode / BimmerLink digital unlocks · Zero parts cost',
+    features: [
+      {
+        id: 'asd-off',
+        name: 'Active Sound Design (ASD) Off',
+        detail: 'Disable fake cabin speaker engine noise for crisp, authentic exhaust & stereo sound.',
+      },
+      {
+        id: 'idrive-disclaimer',
+        name: 'iDrive Legal Disclaimer Off',
+        detail: 'Remove the startup & backup camera warning popups for an instant clean boot.',
+      },
+      {
+        id: 'start-stop-memory',
+        name: 'Auto Start-Stop Memory / Default Off',
+        detail: 'Remember your last Auto Start-Stop setting so you stop pressing the button every drive.',
+      },
+      {
+        id: 'auto-fold-mirrors',
+        name: 'Auto-Fold Mirrors on Lock',
+        detail: 'Instantly fold side mirrors on single key-fob or Comfort Access touch lock.',
+      },
+      {
+        id: 'sport-plus',
+        name: 'Sport+ Driving Mode & Display Unlock',
+        detail: 'Enable Sport+ throttle/shift mapping and Sport Displays where factory-supported.',
+      },
+      {
+        id: 'tire-temp-psi',
+        name: 'Tire Temperature + Live PSI Readout',
+        detail: 'Add real-time tire temperature alongside PSI on your iDrive TPMS screen.',
+      },
+      {
+        id: 'fob-trunk-close',
+        name: 'One-Touch Key Fob Trunk Close',
+        detail: 'Close the power tailgate directly from your key fob or interior switch without holding.',
+      },
+      {
+        id: 'g-battery-reg',
+        name: 'AGM Battery Registration ($85 w/ Install)',
+        detail: 'Properly reset IBS charging curve so your new BMW AGM battery lasts full lifespan.',
+      },
     ],
+  },
+  {
+    id: 'older-e-f-series',
+    title: 'Classic & F-Chassis BMW (E90, E60, F10, F30) + VW / Audi Basics',
+    subtitle: 'Enthusiast daily-driver upgrades & nuisance warning fixes',
+    features: [
+      {
+        id: 'digital-speedo',
+        name: 'Digital Speedometer in Cluster',
+        detail: 'Enable true digital MPH display right inside the center gauge screen.',
+      },
+      {
+        id: 'fob-windows',
+        name: 'Key-Fob Windows & Sunroof Control',
+        detail: 'Roll all windows and sunroof down or up remotely on hot Illinois summer days.',
+      },
+      {
+        id: 'halo-drl',
+        name: 'Halo / Angel Eye DRL Brightness',
+        detail: 'Boost daytime running halo intensity for a sharp OEM+ front signature.',
+      },
+      {
+        id: 'seatbelt-chime',
+        name: 'Seatbelt Chime Mute (Driveway / Track)',
+        detail: 'Silence repetitive startup gong while keeping all safety restraint systems active.',
+      },
+      {
+        id: 'led-bulb-check',
+        name: 'LED Bulb-Check Warning & Flicker Fix',
+        detail: 'Disable cold/warm bulb checks after upgrading to clean LED fogs, turns, or reverse lights.',
+      },
+      {
+        id: 'vw-audi-basics',
+        name: 'VW / Audi Basics (Needle Sweep & Comfort Windows)',
+        detail: 'Gauge staging needle sweep, key-fob windows, soundaktor mute & service resets on MQB/MLB.',
+      },
+    ],
+  },
+] as const;
+
+/** Editable Paid Digital DIY Guides Storefront (/guides) */
+export interface DigitalGuideItem {
+  id: string;
+  title: string;
+  platform: string;
+  price: number;
+  pagesLabel: string;
+  sources: string[];
+  description: string;
+  highlights: string[];
+  /** Paste your Stripe Payment Link, Gumroad, or Lemon Squeezy URL here when ready */
+  checkoutUrl: string;
+}
+
+export const DIGITAL_GUIDES: DigitalGuideItem[] = [
+  {
+    id: 'chrysler-300-suspension',
+    title: '2014 Chrysler 300 3.6L Front Suspension & Torque Checklist',
+    platform: 'LX Platform · 2011–2023 Chrysler 300 / Charger',
+    price: 9,
+    pagesLabel: '14-Page PDF + Printable Torque Sheet',
+    sources: ['OEM LX Factory Service Specs', 'NHTSA Recalls & TSBs', 'ASE Suspension Standards'],
+    description:
+      'Step-by-step driveway inspection, control arm / tension strut diagnosis, and exact fastener torque sequence—built straight from our ChiBori Garage Ep. 1 revival workflow.',
+    highlights: [
+      'Exact ft-lb torque chart for control arms, strut mounts, tie rods & wheel lugs',
+      'Known Pentastar 3.6L & LX front-end clunk wear points + NHTSA TSB references',
+      'Rust-belt bolt extraction prep list & tool sizing sheet',
+    ],
+    checkoutUrl: '',
+  },
+  {
+    id: 'bmw-g30-540i-playbook',
+    title: 'BMW G30 540i xDrive Maintenance & Fluid Playbook',
+    platform: 'BMW G30 · B58 3.0L Turbo (2017–2023)',
+    price: 15,
+    pagesLabel: '22-Page PDF + Interval Tracker',
+    sources: ['BMW OEM Fluid & Torque Specs', 'ZF 8HP Service Guidelines', 'NHTSA / SIB Bulletins'],
+    description:
+      'The complete DIY & informed-owner playbook for keeping a B58 G30 running past 150k miles—real intervals, oil/coolant specs, ZF transmission & xDrive fluids, and BimmerCode essentials.',
+    highlights: [
+      'Real-world 5k oil, 50k ZF 8HP & xDrive diff/transfer case schedules (vs. "lifetime" claims)',
+      'Exact OEM part numbers (FCP Euro friendly), drain/fill capacities & torque specs',
+      'Cooling system & oil filter housing watch-items + AGM battery registration checklist',
+    ],
+    checkoutUrl: '',
+  },
+  {
+    id: 'rust-belt-brake-checklist',
+    title: 'NW Chicagoland Rust-Belt Brake Job & Slide-Pin Checklist',
+    platform: 'Universal Domestic, Asian & European Disc Brakes',
+    price: 7,
+    pagesLabel: '10-Page PDF + Shop Torque Log',
+    sources: ['ASE A5 Brake Standards', 'OEM Brake Hardware Guidelines', 'SAE Brake Fluid Specs'],
+    description:
+      'Avoid squeaks, seized slide pins, and warped rotors after Midwest winters with the exact hub-prep, silicone grease, and split-beam torque workflow we use in every driveway.',
+    highlights: [
+      'Hub face rust cleanup & rotor runout prevention steps',
+      'Electronic Parking Brake (EPB) safe service-mode guide',
+      'Printable torque verification & bedding-in log for your glovebox',
+    ],
+    checkoutUrl: '',
+  },
+  {
+    id: 'used-car-diy-scorecard',
+    title: 'Used-Car Driveway Pre-Purchase Inspection Scorecard (DIY Edition)',
+    platform: 'Any Used Vehicle · Private Party or Dealer Lot',
+    price: 5,
+    pagesLabel: '8-Page Printable PDF Checklist',
+    sources: ['NHTSA VIN Recall & Complaint Data', 'ASE Inspection Framework'],
+    description:
+      'Don’t buy someone else’s headache. Bring this 45-point visual, fluid, tire, brake, and OBD-II readiness scorecard to spot hidden repairs and negotiate thousands off the asking price.',
+    highlights: [
+      'Cold-start & test-drive red-flag matrix',
+      'OBD-II monitor readiness check to catch recently cleared check-engine lights',
+      'Step-by-step NHTSA recall & flood/rust-belt frame inspection checklist',
+    ],
+    checkoutUrl: '',
   },
 ];
 
@@ -366,19 +811,19 @@ export const BUNDLES: BundleDefinition[] = [
   },
   {
     id: 'used-car-confidence',
-    name: 'Used-Car Buyer Confidence Pack',
-    tagline: 'Pre-Purchase Inspection + Full Launch X431 Scan + $25 Future Credit',
-    badge: 'Smart Buyer Pick',
+    name: 'Used-Car Buyer / Seller Confidence Pack',
+    tagline: 'Buyer Pre-Purchase OR Seller Inspection-Ready PDF Report + Launch Scan',
+    badge: 'Buyer or Seller · $110',
     badgeStyle: 'emerald',
     priceDisplay: '$110',
     regularPrice: 175,
     bundlePrice: 110,
-    savingsNote: 'Includes Scan + $25 Credit',
+    savingsNote: 'Includes Scan + Stamped PDF',
     includedItems: [
-      'Full Underbody, Suspension, Brake & Fluid Inspection ($110)',
-      'Launch X431 PROS ELITE Multi-Module Scan Included',
-      'Honest Repair Leverage Report Before You Negotiate',
-      '$25 Credit Toward Your First Post-Purchase Maintenance Visit',
+      'Full Underbody, Suspension, Brake, Tire & Fluid Inspection ($110)',
+      'Launch X431 PROS ELITE Multi-Module Scan + Battery Test Included',
+      'Buyers: Negotiation Report + $25 Credit Toward 1st Service',
+      'Sellers: Stamped Chibori PDF Scorecard for Craigslist / AutoTrader',
     ],
   },
 ];
@@ -608,13 +1053,13 @@ export const FAQS = [
     id: 'own-parts',
     question: 'Can I bring my own oil or brake parts?',
     answer:
-      'Yes — 100%. Customer-supplied parts are always welcome with zero surcharge or attitude. Just verify fitment for your exact year, make, model, and trim (we are happy to double-check part numbers by text before your appointment). Customer-supplied parts carry labor-only workmanship coverage; Chibori-sourced parts are billed at exact receipt cost ($0 markup) and carry full manufacturer warranty.',
+      `Yes — 100%. Customer-supplied parts are always welcome with zero surcharge or attitude. Just verify fitment for your exact year, make, model, and trim (we are happy to double-check part numbers by text before your appointment). Customer-supplied parts carry labor-only workmanship coverage (${WARRANTY_MONTHS} mo / ${WARRANTY_MILES.toLocaleString()} mi); Chibori-sourced parts are billed at exact receipt cost ($0 markup) and carry full manufacturer/store warranty.`,
   },
   {
     id: 'rusted-bolts',
     question: 'What if my bolts or rotors are rusted or seized?',
     answer:
-      'This is Illinois — road salt happens, and we come prepared with induction heat, heavy-duty penetrants, and extraction tools. Minor rust cleanup and hub prep are already included in our flat brake rate. If a severely seized caliper bracket, broken bleeder, or damaged stud requires extra labor or replacement hardware, we stop, show you in person, and get your transparent upfront approval before doing a single dollar of extra work.',
+      'This is Illinois — road salt happens, and we come prepared with induction heat, heavy-duty penetrants, and extraction tools. Minor rust cleanup and hub prep are already included in our flat brake rate. If a severely seized caliper bracket, broken bleeder, or damaged stud requires extra labor or replacement hardware, we stop, photograph it, show you in person, and get your approval before a single dollar of extra work.',
   },
   {
     id: 'weekends',
@@ -626,13 +1071,13 @@ export const FAQS = [
     id: 'driveway-needs',
     question: 'What do you need at my driveway?',
     answer:
-      'Just a reasonably flat, paved driveway or private parking space with enough clearance to open the doors and safely position jack stands. We bring our own cordless tools, hydraulic jacks, protective drip mats, fluids recovery containers, and Launch X431 diagnostic tablet—no electrical outlet or water hookup needed. (For HOA or apartment lots, please make sure property rules allow mobile maintenance.)',
+      'Just a reasonably flat, paved driveway or private parking space off live traffic lanes with enough clearance to safely position jack stands. We bring our own cordless tools, hydraulic jacks, protective drip mats, fluids recovery containers, and Launch X431 diagnostic tablet—no electrical outlet or water hookup needed.',
   },
   {
     id: 'payment',
-    question: 'How do I pay — and do I pay upfront?',
+    question: 'How do I pay — and how does the booking deposit work?',
     answer:
-      'You never pay labor upfront. Once the job is complete, torque-verified, and walked through with you in your driveway, you can pay right on the spot via Square Tap-to-Pay (Apple Pay, Google Pay, contactless card), Zelle, or Cash. If we source OEM/spec parts for you in advance, we share the exact parts receipt upfront.',
+      `Appointments can be locked in with a $${BOOKING_DEPOSIT} booking deposit that is credited 100% straight toward your final bill (free reschedule with 24+ hours' notice). Remaining labor is paid only once the job is complete and torque-verified via Square Tap-to-Pay (Apple Pay, Google Pay, contactless card), Zelle, or Cash.`,
   },
 ];
 
@@ -641,7 +1086,11 @@ export function isEuroMake(make: string): boolean {
   if (!normalized) return false;
   return EURO_MAKES.some((euro) => {
     const e = euro.toLowerCase();
-    return normalized === e || normalized.includes(e) || (e === 'mercedes-benz' && normalized.includes('mercedes'));
+    return (
+      normalized === e ||
+      normalized.includes(e) ||
+      (e === 'mercedes-benz' && normalized.includes('mercedes'))
+    );
   });
 }
 
@@ -654,13 +1103,13 @@ export function calculateQuote(state: QuoteState): QuoteTotals {
 
   const has = (id: ServiceId) => state.selectedServices.includes(id);
 
-  // Check if Driveway Refresh bundle pricing applies (oil-change + air-filter)
   const qualifiesDrivewayRefresh = has('oil-change') && has('air-filter');
   const hasRepairForScanCredit =
     has('oil-change') ||
     has('air-filter') ||
     has('battery') ||
-    has('brakes');
+    has('brakes') ||
+    state.selectedAddons.length > 0;
 
   if (has('obd-scan')) {
     lineItems.push({
@@ -708,7 +1157,7 @@ export function calculateQuote(state: QuoteState): QuoteTotals {
 
   if (has('battery')) {
     const isEuroReg = state.batteryVariant === 'euro-reg';
-    const price = isEuroReg ? 85 : 65;
+    const price = isEuroReg ? BMW_CODING_PACKAGE.batteryRegPrice : 65;
     lineItems.push({
       id: 'battery',
       label: isEuroReg
@@ -724,10 +1173,15 @@ export function calculateQuote(state: QuoteState): QuoteTotals {
   }
 
   if (has('ppi-inspection')) {
+    const isSeller = state.inspectionVariant === 'seller';
     lineItems.push({
       id: 'ppi-inspection',
-      label: 'Pre-Purchase / Suspension Inspection',
-      detail: 'Underbody, suspension, brakes, fluids & full Launch X431 scan',
+      label: isSeller
+        ? 'Used-Car Seller Inspection-Ready Report'
+        : 'Pre-Purchase / Suspension Inspection (Buyer)',
+      detail: isSeller
+        ? 'Stamped Chibori PDF scorecard + Launch X431 scan & battery test for listings'
+        : 'Underbody, suspension, brakes, fluids, Launch X431 scan + $25 service credit',
       amount: 110,
     });
     subtotal += 110;
@@ -771,16 +1225,16 @@ export function calculateQuote(state: QuoteState): QuoteTotals {
   }
 
   if (has('euro-specialty')) {
-    if (state.euroTierVariant === 'coding-quote') {
+    if (state.euroTierVariant === 'coding-package') {
       hasCustomQuote = true;
       lineItems.push({
         id: 'euro-specialty',
-        label: 'BMW / Euro BimmerCode & Custom Diagnostics',
-        detail: 'Custom quote confirmed by Christopher before booking',
-        amount: 0,
-        isCustomQuote: true,
+        label: `BMW / European Coding Package (${BMW_CODING_PACKAGE.priceRangeDisplay})`,
+        detail: 'Zero parts cost · BimmerCode/BimmerLink unlocks (est. base $85)',
+        amount: BMW_CODING_PACKAGE.defaultQuotePrice,
       });
-      estimatedHours += 0.5;
+      subtotal += BMW_CODING_PACKAGE.defaultQuotePrice;
+      estimatedHours += 0.6;
     } else {
       const tierAmount = state.euroTierVariant === 'tier-25' ? 25 : 15;
       lineItems.push({
@@ -791,6 +1245,23 @@ export function calculateQuote(state: QuoteState): QuoteTotals {
       });
       subtotal += tierAmount;
       estimatedHours += 0.25;
+    }
+  }
+
+  // Quick On-Site Add-Ons
+  for (const addonId of state.selectedAddons) {
+    const addon = QUICK_ADDONS.find((a) => a.id === addonId);
+    if (!addon) continue;
+    lineItems.push({
+      id: `addon-${addon.id}`,
+      label: addon.name,
+      detail: `${addon.priceDisplay} · ${addon.partsNote}`,
+      amount: addon.estimateAmount,
+    });
+    subtotal += addon.estimateAmount;
+    estimatedHours += addon.hours;
+    if (addon.isRange) {
+      hasCustomQuote = true;
     }
   }
 
@@ -809,6 +1280,22 @@ export function calculateQuote(state: QuoteState): QuoteTotals {
     subtotal += job.discountedPrice;
     savingsTotal += 15;
     estimatedHours += job.hours;
+  }
+
+  // Optional Emergency / After-Hours / Holiday Surcharge
+  if (state.emergencySurcharge && state.emergencySurcharge !== 'none') {
+    const surcharge = EMERGENCY_SURCHARGES.find(
+      (s) => s.id === state.emergencySurcharge
+    );
+    if (surcharge && surcharge.amount > 0) {
+      lineItems.push({
+        id: `surcharge-${surcharge.id}`,
+        label: surcharge.label.replace(/\s*\(\+\$\d+\)$/, ''),
+        detail: surcharge.description,
+        amount: surcharge.amount,
+      });
+      subtotal += surcharge.amount;
+    }
   }
 
   // Automatic $25 OBD-II scan credit when booked alongside a repair
@@ -861,6 +1348,11 @@ export function buildQuoteSummaryText(state: QuoteState, totals: QuoteTotals): s
   const windowObj =
     TIME_WINDOWS.find((w) => w.id === state.preferredWindow) ?? TIME_WINDOWS[0];
 
+  const warrantySummary =
+    state.partsPreference === 'source-oem'
+      ? WORKMANSHIP_GUARANTEE.sourcedSummary
+      : WORKMANSHIP_GUARANTEE.byopSummary;
+
   const lines = [
     'CHIBORI AUTO WORKS — INSTANT DRIVEWAY QUOTE',
     '------------------------------------------',
@@ -871,6 +1363,7 @@ export function buildQuoteSummaryText(state: QuoteState, totals: QuoteTotals): s
         ? "I'll Supply My Own Parts ($0 Markup)"
         : 'Source OEM/Spec Parts for Me (Receipt Cost - $0 Markup)'
     }`,
+    `Coverage: ${warrantySummary}`,
     '',
     'Selected Services:',
     ...(totals.lineItems.length > 0
@@ -884,9 +1377,10 @@ export function buildQuoteSummaryText(state: QuoteState, totals: QuoteTotals): s
       : ['• Custom Service Inquiry (No labor items selected yet)']),
     '',
     `Estimated Flat Labor Total: $${totals.finalTotal}${
-      totals.hasCustomQuote ? ' + Custom Euro Coding Quote' : ''
+      totals.hasCustomQuote ? ' (est. range confirmed upfront)' : ''
     }${totals.savingsTotal > 0 ? ` (Includes $${totals.savingsTotal} Limited-Time / Bundle Savings)` : ''}`,
     `Preferred Window: ${windowObj.title} (${windowObj.schedule})`,
+    `Deposit Policy: $${BOOKING_DEPOSIT} booking deposit credited toward final bill`,
   ];
 
   if (state.leadSource.trim()) {
@@ -926,6 +1420,8 @@ export async function submitQuoteToWebhook(
     savingsTotal: totals.savingsTotal,
     hasCustomQuote: totals.hasCustomQuote,
     secondVehicle: state.secondVehicle,
+    emergencySurcharge: state.emergencySurcharge,
+    policyAccepted: state.policyAccepted,
     leadSource: state.leadSource.trim() || null,
     referralCode: state.referralCode.trim().toUpperCase() || null,
     youtubeOptIn: state.youtubeOptIn,

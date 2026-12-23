@@ -1,5 +1,6 @@
 import { ArrowUpRight, Mail, MapPin, Phone, Star } from 'lucide-react';
 import { BUSINESS, GOOGLE_REVIEW_URL, OFFICIAL_TOWNS } from '../data/services';
+import { RouteLink } from '../lib/router';
 import { BrandLogo } from './BrandLogo';
 import { MotorsportRule } from './MotorsportRule';
 
@@ -22,6 +23,16 @@ interface FooterProps {
   onOpenDispatchInbox: () => void;
 }
 
+const SITE_LINKS = [
+  { label: 'Services & Add-Ons', to: '/services' },
+  { label: 'BMW / Euro Coding', to: '/bmw-euro' },
+  { label: 'Buyer & Seller Inspections', to: '/inspections' },
+  { label: '3-Part Warranty', to: '/warranty' },
+  { label: 'Business Policies', to: '/policies' },
+  { label: 'Digital Gift Cards', to: '/gift-cards' },
+  { label: 'Paid DIY Guides', to: '/guides' },
+];
+
 export function Footer({ onOpenDispatchInbox }: FooterProps) {
   const hasGoogleReviewLink = Boolean(GOOGLE_REVIEW_URL.trim());
 
@@ -31,7 +42,7 @@ export function Footer({ onOpenDispatchInbox }: FooterProps) {
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-3">
-            <div className="flex items-center gap-3.5">
+            <RouteLink to="/" className="flex items-center gap-3.5">
               <BrandLogo size={48} className="ring-1 ring-white/15" />
               <div>
                 <p className="font-display text-lg font-extrabold text-white">
@@ -41,42 +52,46 @@ export function Footer({ onOpenDispatchInbox }: FooterProps) {
                   {BUSINESS.owner} · {BUSINESS.role}
                 </p>
               </div>
-            </div>
+            </RouteLink>
             <div className="mt-3.5">
               <MotorsportRule size="sm" />
             </div>
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-slate-400">
               Flat-rate mobile automotive maintenance, brake service, BMW /
-              European specialty, and Launch X431 PROS ELITE diagnostics
-              delivered straight to your Northwest Chicagoland driveway.
+              European coding, and Launch X431 PROS ELITE diagnostics delivered
+              straight to your Northwest Chicagoland driveway.
             </p>
             <p className="mt-2.5 text-xs font-medium text-slate-400">
               Accepted Payments: {BUSINESS.payments.join(' · ')}
             </p>
           </div>
 
-          {/* Operating Hours (H2 for clean heading hierarchy without H2->H3 skip) */}
+          {/* Services, Warranty, Policies & Storefront */}
           <div className="lg:col-span-3">
             <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-              Operating Hours
+              Services &amp; Policies
             </h2>
-            <ul className="mt-3.5 space-y-2 text-sm">
-              <li className="rounded-xl border border-[#10B981]/25 bg-[#10B981]/[0.08] p-3">
-                <p className="font-bold text-[#34D399]">Sat – Sun: 9:00 AM – 5:00 PM</p>
-                <p className="mt-0.5 text-xs text-slate-300">
-                  Open weekends when 4 out of 5 local shops are closed
-                </p>
-              </li>
-              <li className="pt-1">
-                <p className="font-semibold text-white">Mon – Fri: 9:00 AM – 5:00 PM</p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  5:00 PM – 7:00 PM by appointment for quick jobs
-                </p>
-              </li>
+            <ul className="mt-3.5 space-y-2 text-xs">
+              {SITE_LINKS.map((item) => (
+                <li key={item.to}>
+                  <RouteLink
+                    to={item.to}
+                    className="font-medium text-slate-300 transition-colors hover:text-[#0EA5E9]"
+                  >
+                    {item.label}
+                  </RouteLink>
+                </li>
+              ))}
             </ul>
+            <div className="mt-4 rounded-xl border border-[#10B981]/25 bg-[#10B981]/[0.08] p-3 text-xs">
+              <p className="font-bold text-[#34D399]">Sat – Sun: 9:00 AM – 5:00 PM</p>
+              <p className="mt-0.5 text-slate-300">
+                Mon – Fri: 9–5 PM (5–7 PM quick-job appts)
+              </p>
+            </div>
           </div>
 
-          {/* Service Area (Service-Area Business — NO Street Address) */}
+          {/* Service Area — Clickable 8-Town Local Pages (NO Street Address) */}
           <div className="lg:col-span-3">
             <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">
               Official Service Area
@@ -85,10 +100,15 @@ export function Footer({ onOpenDispatchInbox }: FooterProps) {
               <MapPin className="h-3.5 w-3.5 shrink-0" />
               <span>Mobile Service-Area Business · NW Chicagoland, IL</span>
             </p>
-            <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-slate-400">
+            <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
               {OFFICIAL_TOWNS.map((town) => (
-                <li key={town.name}>
-                  {town.name}, {town.state}
+                <li key={town.slug}>
+                  <RouteLink
+                    to={`/${town.slug}`}
+                    className="text-slate-400 transition-colors hover:text-white hover:underline"
+                  >
+                    {town.name}, {town.state}
+                  </RouteLink>
                 </li>
               ))}
             </ul>
@@ -144,23 +164,23 @@ export function Footer({ onOpenDispatchInbox }: FooterProps) {
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 ) : (
-                  <a
-                    href="#reviews-faq"
+                  <RouteLink
+                    to="/#reviews-faq"
                     id="footer-google-review-link"
                     className="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 transition-colors hover:text-white"
                   >
                     <Star className="h-4 w-4 text-amber-400" />
                     <span>Leave a Google Review</span>
-                  </a>
+                  </RouteLink>
                 )}
               </li>
               <li>
-                <a
-                  href="#configurator"
+                <RouteLink
+                  to="/#configurator"
                   className="inline-flex items-center gap-2 text-xs font-semibold text-[#0EA5E9] transition-colors hover:text-white"
                 >
                   <span>Instant Driveway Quote →</span>
-                </a>
+                </RouteLink>
               </li>
               <li>
                 <button
@@ -181,7 +201,15 @@ export function Footer({ onOpenDispatchInbox }: FooterProps) {
             &copy; {CURRENT_YEAR} {BUSINESS.name}. All rights reserved. Mobile
             Service-Area Business serving Northwest Chicagoland, IL.
           </p>
-          <p>Flat-rate labor · Zero parts markup · Torque-verified</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <RouteLink to="/warranty" className="hover:text-slate-300">
+              Warranty
+            </RouteLink>
+            <RouteLink to="/policies" className="hover:text-slate-300">
+              Policies &amp; Privacy
+            </RouteLink>
+            <span>Flat-rate labor · Zero parts markup · Torque-verified</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Play, ShieldCheck } from 'lucide-react';
 import { WORKMANSHIP_GUARANTEE } from '../data/services';
+import { RouteLink } from '../lib/router';
 import { BrandLogo } from './BrandLogo';
 import { MotorsportRule } from './MotorsportRule';
 
@@ -7,12 +8,12 @@ interface HeroProps {
   onStartQuote: () => void;
 }
 
-const TRUST_ITEMS = [
-  'Launch X431 Diagnostics',
-  'Torque-Verified Work',
-  WORKMANSHIP_GUARANTEE.badge,
-  'Customer Parts Welcome',
-  'Open Sat & Sun 9–5',
+const TRUST_ITEMS: { label: string; to?: string }[] = [
+  { label: 'Launch X431 Diagnostics' },
+  { label: 'Torque-Verified Work' },
+  { label: WORKMANSHIP_GUARANTEE.badge, to: '/warranty' },
+  { label: 'Customer Parts Welcome' },
+  { label: 'Open Sat & Sun 9–5' },
 ];
 
 export function Hero({ onStartQuote }: HeroProps) {
@@ -145,17 +146,25 @@ export function Hero({ onStartQuote }: HeroProps) {
           <ul className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
             {TRUST_ITEMS.map((item) => (
               <li
-                key={item}
+                key={item.label}
                 className="flex items-center gap-2 text-xs font-semibold text-white sm:text-sm"
               >
                 <CheckCircle2
                   className={`h-4 w-4 shrink-0 ${
-                    item === WORKMANSHIP_GUARANTEE.badge
-                      ? 'text-[#34D399]'
-                      : 'text-[#38BDF8]'
+                    item.to ? 'text-[#34D399]' : 'text-[#38BDF8]'
                   }`}
                 />
-                <span>{item}</span>
+                {item.to ? (
+                  <RouteLink
+                    to={item.to}
+                    id="hero-warranty-trust-link"
+                    className="underline decoration-[#34D399]/60 underline-offset-4 transition-colors hover:text-[#34D399]"
+                  >
+                    {item.label}
+                  </RouteLink>
+                ) : (
+                  <span>{item.label}</span>
+                )}
               </li>
             ))}
           </ul>

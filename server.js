@@ -75,13 +75,23 @@ const server = http.createServer((req, res) => {
   const normalized = path.normalize(safePath).replace(/^(\.\.[/\\])+/, '');
   const candidate = path.join(distDir, normalized === '/' ? 'index.html' : normalized);
 
-  if (candidate.startsWith(distDir) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-    const isHashedAsset = normalized.startsWith('/assets/') && !normalized.endsWith('.html');
-    const cacheControl = isHashedAsset
-      ? 'public, max-age=31536000, immutable'
-      : 'no-cache';
-    serveFile(candidate, res, cacheControl);
-    return;
+  if (candidate.startsWith(distDir) && fs.existsSync(candidate)) {
+    const stat = fs.statSync(candidate);
+    if (stat.isFile()) {
+      const isHashedAsset = normalized.startsWith('/assets/') && !normalized.endsWith('.html');
+      const cacheControl = isHashedAsset
+        ? 'public, max-age=31536000, immutable'
+        : 'no-cache';
+      serveFile(candidate, res, cacheControl);
+      return;
+    }
+    if (stat.isDirectory()) {
+      const nestedIndex = path.join(candidate, 'index.html');
+      if (fs.existsSync(nestedIndex)) {
+        serveFile(nestedIndex, res, 'no-cache');
+        return;
+      }
+    }
   }
 
   // SPA fallback to index.html
