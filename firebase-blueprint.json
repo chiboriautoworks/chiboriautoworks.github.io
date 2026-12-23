@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "QuoteRequest": {
+      "title": "Driveway Quote Request",
+      "description": "A flat-rate mobile automotive service quote submitted by a customer and tracked in the Chibori Auto Works Dispatch Inbox.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID of the quote submitter (immutable).",
+          "maxLength": 128
+        },
+        "referenceCode": {
+          "type": "string",
+          "description": "Unique booking reference code (immutable).",
+          "maxLength": 20,
+          "pattern": "^CB-[A-Z0-9]{4,10}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Dispatch lifecycle status: new, contacted, scheduled, completed, or cancelled.",
+          "maxLength": 20
+        },
+        "vehicleSummary": {
+          "type": "string",
+          "description": "Vehicle year, make, model, and trim description.",
+          "maxLength": 160
+        },
+        "town": {
+          "type": "string",
+          "description": "NW Chicagoland service town.",
+          "maxLength": 80
+        },
+        "partsPreference": {
+          "type": "string",
+          "description": "Parts mode: customer-supplied or source-oem.",
+          "maxLength": 30
+        },
+        "preferredWindow": {
+          "type": "string",
+          "description": "Preferred driveway window: weekend, weekday, or evening.",
+          "maxLength": 20
+        },
+        "lineItemsText": {
+          "type": "string",
+          "description": "Newline-delimited summary of selected flat-rate labor services, bundles, and credits.",
+          "maxLength": 4000
+        },
+        "finalTotal": {
+          "type": "number",
+          "description": "Estimated flat-rate labor total in USD."
+        },
+        "savingsTotal": {
+          "type": "number",
+          "description": "Combined bundle and credit savings in USD."
+        },
+        "estimatedHours": {
+          "type": "number",
+          "description": "Estimated on-site driveway duration in hours."
+        },
+        "hasCustomQuote": {
+          "type": "boolean",
+          "description": "Whether the quote includes custom BimmerCode/European diagnostics."
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Optional ambassador or referral code.",
+          "maxLength": 40
+        },
+        "leadSource": {
+          "type": "string",
+          "description": "Optional How did you hear about us attribution source.",
+          "maxLength": 60
+        },
+        "youtubeOptIn": {
+          "type": "boolean",
+          "description": "Whether the customer opted in to be considered for ChiBori Garage YouTube."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Optional customer name.",
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Optional callback/SMS phone number.",
+          "maxLength": 40
+        },
+        "customerNotes": {
+          "type": "string",
+          "description": "Optional symptoms, part numbers, or driveway instructions.",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Firestore server timestamp when created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Firestore server timestamp when last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "referenceCode",
+        "status",
+        "vehicleSummary",
+        "town",
+        "partsPreference",
+        "preferredWindow",
+        "lineItemsText",
+        "finalTotal",
+        "savingsTotal",
+        "estimatedHours",
+        "hasCustomQuote",
+        "referralCode",
+        "leadSource",
+        "youtubeOptIn",
+        "customerName",
+        "customerPhone",
+        "customerNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuoteDispatchNote": {
+      "title": "Private Owner Dispatch Note",
+      "description": "Admin-only internal dispatch note keyed by quoteId; never readable by non-admin users.",
+      "type": "object",
+      "properties": {
+        "quoteId": {
+          "type": "string",
+          "description": "Matching quote document ID (immutable).",
+          "maxLength": 128
+        },
+        "note": {
+          "type": "string",
+          "description": "Private dispatch note visible and editable solely by the verified shop owner.",
+          "maxLength": 1000
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Firestore server timestamp when last saved."
+        }
+      },
+      "required": ["quoteId", "note", "updatedAt"]
+    },
+    "GarageProfile": {
+      "title": "My Garage Maintenance Profile",
+      "description": "Per-driver saved odometer and driving profile for upcoming oil, filter, and brake projections.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID matching the document ID (immutable).",
+          "maxLength": 128
+        },
+        "vehicleLabel": {
+          "type": "string",
+          "description": "Driver's vehicle nickname or Year/Make/Model.",
+          "maxLength": 120
+        },
+        "odometer": {
+          "type": "number",
+          "description": "Current odometer reading in miles."
+        },
+        "monthlyMiles": {
+          "type": "number",
+          "description": "Average monthly miles driven."
+        },
+        "milesSinceOil": {
+          "type": "number",
+          "description": "Miles driven since last oil change."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Firestore server timestamp when last saved."
+        }
+      },
+      "required": [
+        "ownerId",
+        "vehicleLabel",
+        "odometer",
+        "monthlyMiles",
+        "milesSinceOil",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/quotes/{quoteId}": {
+      "schema": "QuoteRequest",
+      "description": "Customer driveway quote submissions readable by the submitter and the Chibori Auto Works shop owner."
+    },
+    "/quoteNotes/{quoteId}": {
+      "schema": "QuoteDispatchNote",
+      "description": "Admin-only private owner dispatch notes separated from customer-readable quote documents."
+    },
+    "/garageProfiles/{userId}": {
+      "schema": "GarageProfile",
+      "description": "Private per-user saved odometer and maintenance interval settings."
+    }
+  }
+}

@@ -1,0 +1,283 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection quotes/{quoteId} (ID matches ^[A-Za-z0-9_-]{1,128}$):
+//   ownerId: string (required, immutable, == request.auth.uid on create, 1..128 chars)
+//   referenceCode: string (required, immutable, matches ^CB-[A-Z0-9]{4,10}$, 7..20 chars)
+//   status: string (required, enum: 'new'|'contacted'|'scheduled'|'completed'|'cancelled'; 'new' on create)
+//   vehicleSummary: string (required, immutable, 1..160 chars)
+//   town: string (required, immutable, 1..80 chars)
+//   partsPreference: string (required, immutable, enum: 'customer-supplied'|'source-oem')
+//   preferredWindow: string (required, immutable, enum: 'weekend'|'weekday'|'evening')
+//   lineItemsText: string (required, immutable, 1..4000 chars)
+//   finalTotal: number (required, immutable, 0..10000)
+//   savingsTotal: number (required, immutable, 0..5000)
+//   estimatedHours: number (required, immutable, 0..24)
+//   hasCustomQuote: bool (required, immutable)
+//   referralCode: string (required, immutable, <= 40 chars)
+//   leadSource: string (required, immutable, allowed lead attribution options or empty, <= 60 chars)
+//   youtubeOptIn: bool (required, immutable)
+//   customerName: string (required, immutable, <= 100 chars)
+//   customerPhone: string (required, immutable, <= 40 chars)
+//   customerNotes: string (required, immutable, <= 1000 chars)
+//   createdAt: timestamp (required, immutable, == request.time on create)
+//   updatedAt: timestamp (required, == request.time on create/update)
+//
+// Collection quoteNotes/{quoteId} (Admin-Only Private Dispatch Notes):
+//   quoteId: string (required, immutable, == quoteId path param, 1..128 chars)
+//   note: string (required, <= 1000 chars)
+//   updatedAt: timestamp (required, == request.time on create/update)
+//
+// Collection garageProfiles/{userId}:
+//   ownerId: string (required, immutable, == userId == request.auth.uid, 1..128 chars)
+//   vehicleLabel: string (required, 1..120 chars)
+//   odometer: number (required, 0..1000000)
+//   monthlyMiles: number (required, 100..10000)
+//   milesSinceOil: number (required, 0..25000)
+//   updatedAt: timestamp (required, == request.time on create/update)
+//
+// Access Matrix:
+//   quotes/{quoteId}:
+//     get, list: owner (resource.data.ownerId == request.auth.uid) OR verified shop owner admin (christopherniemi1@gmail.com)
+//     create: authenticated user (ownerId == request.auth.uid, status == 'new', valid quoteId)
+//     update: verified shop owner admin ONLY -> mutable fields: status, updatedAt
+//     delete: owner (resource.data.ownerId == request.auth.uid) OR verified shop owner admin
+//   quoteNotes/{quoteId}:
+//     get, list, create, update, delete: verified shop owner admin ONLY (private internal notes)
+//   garageProfiles/{userId}:
+//     get, create, update, delete: owner ONLY (request.auth.uid == userId)
+//     list: denied (single-document lookup by authenticated UID only)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.get('email', '').lower() == 'christopherniemi1@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidQuote(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'referenceCode',
+          'status',
+          'vehicleSummary',
+          'town',
+          'partsPreference',
+          'preferredWindow',
+          'lineItemsText',
+          'finalTotal',
+          'savingsTotal',
+          'estimatedHours',
+          'hasCustomQuote',
+          'referralCode',
+          'leadSource',
+          'youtubeOptIn',
+          'customerName',
+          'customerPhone',
+          'customerNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'referenceCode',
+          'status',
+          'vehicleSummary',
+          'town',
+          'partsPreference',
+          'preferredWindow',
+          'lineItemsText',
+          'finalTotal',
+          'savingsTotal',
+          'estimatedHours',
+          'hasCustomQuote',
+          'referralCode',
+          'leadSource',
+          'youtubeOptIn',
+          'customerName',
+          'customerPhone',
+          'customerNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.referenceCode is string
+        && data.referenceCode.size() >= 7
+        && data.referenceCode.size() <= 20
+        && data.referenceCode.matches('^CB-[A-Z0-9]{4,10}$')
+        && data.status is string
+        && data.status in ['new', 'contacted', 'scheduled', 'completed', 'cancelled']
+        && data.vehicleSummary is string
+        && data.vehicleSummary.size() > 0
+        && data.vehicleSummary.size() <= 160
+        && data.town is string
+        && data.town.size() > 0
+        && data.town.size() <= 80
+        && data.partsPreference is string
+        && data.partsPreference in ['customer-supplied', 'source-oem']
+        && data.preferredWindow is string
+        && data.preferredWindow in ['weekend', 'weekday', 'evening']
+        && data.lineItemsText is string
+        && data.lineItemsText.size() > 0
+        && data.lineItemsText.size() <= 4000
+        && data.finalTotal is number
+        && data.finalTotal >= 0
+        && data.finalTotal <= 10000
+        && data.savingsTotal is number
+        && data.savingsTotal >= 0
+        && data.savingsTotal <= 5000
+        && data.estimatedHours is number
+        && data.estimatedHours >= 0
+        && data.estimatedHours <= 24
+        && data.hasCustomQuote is bool
+        && data.referralCode is string
+        && data.referralCode.size() <= 40
+        && data.leadSource is string
+        && data.leadSource.size() <= 60
+        && data.leadSource in ['', 'Google Search / Maps', 'Friend / Referral', 'YouTube (ChiBori Garage)', 'Car Forum', 'Other']
+        && data.youtubeOptIn is bool
+        && data.customerName is string
+        && data.customerName.size() <= 100
+        && data.customerPhone is string
+        && data.customerPhone.size() <= 40
+        && data.customerNotes is string
+        && data.customerNotes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuoteNote(data) {
+      return data.keys().hasAll(['quoteId', 'note', 'updatedAt'])
+        && data.keys().hasOnly(['quoteId', 'note', 'updatedAt'])
+        && data.quoteId is string
+        && data.quoteId.size() > 0
+        && data.quoteId.size() <= 128
+        && data.note is string
+        && data.note.size() <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGarageProfile(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'vehicleLabel',
+          'odometer',
+          'monthlyMiles',
+          'milesSinceOil',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'vehicleLabel',
+          'odometer',
+          'monthlyMiles',
+          'milesSinceOil',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.vehicleLabel is string
+        && data.vehicleLabel.size() > 0
+        && data.vehicleLabel.size() <= 120
+        && data.odometer is number
+        && data.odometer >= 0
+        && data.odometer <= 1000000
+        && data.monthlyMiles is number
+        && data.monthlyMiles >= 100
+        && data.monthlyMiles <= 10000
+        && data.milesSinceOil is number
+        && data.milesSinceOil >= 0
+        && data.milesSinceOil <= 25000
+        && data.updatedAt is timestamp;
+    }
+
+    match /quotes/{quoteId} {
+      allow get, list: if (isAuthenticated() && resource.data.ownerId == request.auth.uid) || isAdmin();
+
+      allow create: if isAuthenticated()
+        && quoteId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && isValidQuote(request.resource.data);
+
+      allow update: if isAdmin()
+        && isValidQuote(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && areImmutableFieldsUnchanged([
+          'ownerId',
+          'referenceCode',
+          'vehicleSummary',
+          'town',
+          'partsPreference',
+          'preferredWindow',
+          'lineItemsText',
+          'finalTotal',
+          'savingsTotal',
+          'estimatedHours',
+          'hasCustomQuote',
+          'referralCode',
+          'leadSource',
+          'youtubeOptIn',
+          'customerName',
+          'customerPhone',
+          'customerNotes',
+          'createdAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if (isAuthenticated() && resource.data.ownerId == request.auth.uid) || isAdmin();
+    }
+
+    match /quoteNotes/{quoteId} {
+      allow get, list, delete: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.quoteId == quoteId
+        && request.resource.data.updatedAt == request.time
+        && isValidQuoteNote(request.resource.data);
+
+      allow update: if isAdmin()
+        && areImmutableFieldsUnchanged(['quoteId'])
+        && request.resource.data.quoteId == quoteId
+        && request.resource.data.updatedAt == request.time
+        && isValidQuoteNote(request.resource.data);
+    }
+
+    match /garageProfiles/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && request.resource.data.updatedAt == request.time
+        && isValidGarageProfile(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && request.resource.data.updatedAt == request.time
+        && isValidGarageProfile(request.resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
